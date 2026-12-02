@@ -6,16 +6,20 @@
 
 目标仓库：`https://github.com/linxitie/dsh-ppt-asset-studio`。
 
-已在本地初始化 `main` 分支并提交。首次推送二选一：
+已在本地初始化 `main` 分支并提交，`origin` 已设为 SSH：
+
+```
+git@github.com:linxitie/dsh-ppt-asset-studio.git
+```
+
+先在 GitHub 网页创建空仓库（不要勾选 README），并给本机 SSH 公钥写权限（账号 SSH key，或该仓库的 Deploy key + Allow write access）。然后：
 
 ```bash
-# 已安装 gh 并登录
-gh repo create linxitie/dsh-ppt-asset-studio --public --source=. --remote=origin --push
-
-# 或先在网页建空仓库，再
-git remote add origin https://github.com/linxitie/dsh-ppt-asset-studio.git
 git push -u origin main
+git push origin v1.0.0
 ```
+
+> 本机到 `github.com:443` 的 HTTPS 连接被网络阻断，SSH 可用，所以只用 SSH 推送。若你的网络正常，也可改成 HTTPS。`gh` 未安装，用网页建仓即可。
 
 然后打开仓库 **Settings → Pages**，Source 选 **Deploy from a branch**，Branch 选 `main`、目录选 `/docs`，保存。
 
