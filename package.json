@@ -1,0 +1,72 @@
+{
+  "name": "dsh-ppt-asset-studio",
+  "version": "1.0.0",
+  "description": "DSH「素材工坊」：一句话生成成套 PPT 素材、2.5D 矢量场景、图表与可编辑 .pptx，内置设计知识库与八套风格。",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "源码",
+    "scripts",
+    "cordis.patch.yml",
+    "README.md",
+    "目录说明.md",
+    "icon.svg",
+    "icon.png",
+    "locale",
+    "docs",
+    "LICENSE"
+  ],
+  "icon": "./icon.svg",
+  "license": "MIT",
+  "author": "linxitie",
+  "homepage": "https://github.com/linxitie/dsh-ppt-asset-studio#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/linxitie/dsh-ppt-asset-studio.git"
+  },
+  "bugs": {
+    "url": "https://github.com/linxitie/dsh-ppt-asset-studio/issues"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "ppt",
+    "pptx",
+    "slides",
+    "design",
+    "isometric",
+    "diagram",
+    "xmind",
+    "drawio",
+    "material"
+  ],
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.2",
+    "@deepseek-ai/dsh-tools": "*",
+    "@deepseek-ai/schemastery": "^3.18.2"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-slots"
+      ]
+    }
+  },
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0",
+    "dsh": ">=0.2.1-rc.2 <0.3.0"
+  }
+}

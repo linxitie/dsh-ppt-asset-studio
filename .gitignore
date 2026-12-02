@@ -1,0 +1,9 @@
+node_modules/
+.scratch/
+release/*.tgz
+*.log
+__pycache__/
+*.pyc
+*.bak
+.DS_Store
+Thumbs.db
