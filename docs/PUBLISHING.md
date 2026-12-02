@@ -75,7 +75,7 @@ dsh plugin --profile markettest add ./release/dsh-ppt-asset-studio-1.0.0.tgz
 dsh --profile markettest --dump-config | grep dsh-ppt-asset-studio
 ```
 
-本机已验证：profile 中出现 bundle，`node -e "import('dsh-ppt-asset-studio')"` 能加载 `name/inject/apply`，tarball 内含 `icon.*`、`locale`、`docs`、`LICENSE`。
+本机已验证：profile 中出现 bundle；在 profile 目录（`%USERPROFILE%\.dsh\profiles\markettest2`）执行 `node -e "import('dsh-ppt-asset-studio')"` 能加载 `name/inject/apply`，tarball 内含 `icon.*`、`locale`、`docs`、`LICENSE`。
 
 ## 边界
 
