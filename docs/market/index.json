@@ -95,11 +95,11 @@
       "versions": [
         {
           "version": "1.0.0",
-          "publishTimestamp": 1796216379,
+          "publishTimestamp": 1796216702,
           "source": {
             "type": "git",
             "url": "https://github.com/linxitie/dsh-ppt-asset-studio",
-            "commit": "e117c9b4fba5193053044f209e728f9387ca4c49"
+            "commit": "3999133997ff7728d6b07de5b85db8f3514ea64f"
           },
           "engines": {
             "dsh": ">=0.2.1-rc.2 <0.3.0"
