@@ -1,6 +1,7 @@
 node_modules/
 .scratch/
 release/*.tgz
+release/*.bundle
 *.log
 __pycache__/
 *.pyc
