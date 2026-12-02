@@ -110,7 +110,7 @@ console.log('[publish] packing tarball…');
 run('npm', ['pack', '--pack-destination', RELEASE_DIR]);
 const tarball = path.join(RELEASE_DIR, `${pkg.name}-${version}.tgz`);
 if (!fs.existsSync(tarball)) throw new Error('npm pack did not produce ' + tarball);
-const listing = execFileSync('tar', ['-tzf', tarball], { encoding: 'utf8' }).split('\n');
+const listing = execFileSync('tar', ['-tzf', path.basename(tarball)], { encoding: 'utf8', cwd: RELEASE_DIR }).split('\n');
 const required = ['package/package.json', 'package/index.js', 'package/cordis.patch.yml', 'package/icon.svg', 'package/locale/en.json', 'package/locale/zh.json', 'package/docs/DETAIL.zh.md', 'package/LICENSE'];
 const missing = required.filter((file) => !listing.includes(file));
 if (missing.length > 0) throw new Error('tarball missing: ' + missing.join(', '));

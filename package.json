@@ -21,7 +21,8 @@
     "icon.svg",
     "icon.png",
     "locale",
-    "docs",
+    "docs/DETAIL.md",
+    "docs/DETAIL.zh.md",
     "LICENSE"
   ],
   "icon": "./icon.svg",

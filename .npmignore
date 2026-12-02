@@ -1,0 +1,5 @@
+docs/market/
+.scratch/
+.git/
+release/
+*.log

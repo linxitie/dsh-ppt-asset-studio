@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="PPT Asset Studio">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07111F"/><stop offset="0.55" stop-color="#0A1A33"/><stop offset="1" stop-color="#12345F"/>
+    </linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#EAF7FF"/><stop offset="0.55" stop-color="#8AD8FF"/><stop offset="1" stop-color="#2E6BD6"/>
+    </linearGradient>
+    <linearGradient id="sideL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2E6BD6"/><stop offset="1" stop-color="#163C7A"/>
+    </linearGradient>
+    <linearGradient id="sideR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1B468C"/><stop offset="1" stop-color="#0C2347"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#49C8FF" stop-opacity="0.5"/><stop offset="1" stop-color="#49C8FF" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bg)"/>
+  <g opacity="0.18" stroke="#8AD8FF" stroke-width="1">
+    <path d="M0 128H512M0 192H512M0 256H512M0 320H512M0 384H512"/>
+    <path d="M128 0V512M192 0V512M256 0V512M320 0V512M384 0V512"/>
+  </g>
+  <ellipse cx="256" cy="330" rx="190" ry="96" fill="url(#glow)" filter="url(#soft)"/>
+  <g opacity="0.9">
+    <path d="M256 402 418 318 256 234 94 318Z" fill="#0C2A52" stroke="#2E6BD6" stroke-opacity="0.55" stroke-width="3"/>
+    <path d="M94 318 256 402V424L94 340Z" fill="#071A33"/>
+    <path d="M418 318 256 402V424L418 340Z" fill="#0A2244"/>
+  </g>
+  <g>
+    <path d="M256 344 392 274 256 204 120 274Z" fill="url(#top)" stroke="#BFEAFF" stroke-opacity="0.45" stroke-width="2"/>
+    <path d="M120 274 256 344V365L120 295Z" fill="url(#sideL)"/>
+    <path d="M392 274 256 344V365L392 295Z" fill="url(#sideR)"/>
+  </g>
+  <g>
+    <path d="M256 292 354 242 256 192 158 242Z" fill="#F4FBFF" stroke="#9FE2FF" stroke-width="2"/>
+    <path d="M158 242 256 292V309L158 259Z" fill="#5FA8EA"/>
+    <path d="M354 242 256 292V309L354 259Z" fill="#2E6BD6"/>
+  </g>
+  <g>
+    <path d="M256 244 314 214 256 184 198 214Z" fill="#07111F" stroke="#8AD8FF" stroke-width="3"/>
+    <circle cx="256" cy="214" r="10" fill="#8AD8FF"/>
+    <circle cx="256" cy="214" r="24" fill="none" stroke="#8AD8FF" stroke-opacity="0.35" stroke-width="2"/>
+  </g>
+  <g stroke="#E0B36A" stroke-width="4" stroke-linecap="round" opacity="0.95">
+    <path d="M74 92H112M74 92V130"/>
+    <path d="M438 92H400M438 92V130"/>
+    <path d="M74 420H112M74 420V382"/>
+    <path d="M438 420H400M438 420V382"/>
+  </g>
+</svg>
