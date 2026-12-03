@@ -23,6 +23,8 @@ git push origin v1.0.0
 
 然后打开仓库 **Settings → Pages**，Source 选 **Deploy from a branch**，Branch 选 `main`、目录选 `/docs`，保存。
 
+> **Custom domain 必须留空。** 这里只接受域名（如 `market.example.com`），不要粘贴 `.../market/index.json` 这类完整索引 URL，否则页面顶部会报 “custom domain is not properly formatted”。索引 URL 是给 DSH 的自定义市场填的，不是给这个输入框填的。
+
 约 1 分钟后验证：
 
 ```bash
