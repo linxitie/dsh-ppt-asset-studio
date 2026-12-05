@@ -5,8 +5,8 @@
     "zh": "素材工坊"
   },
   "description": {
-    "en": "PPT material sets, 2.5D vector scenes, 11 diagram types and editable decks.",
-    "zh": "成套 PPT 素材、2.5D 矢量场景、11 类图表与可编辑整册。"
+    "en": "PPT material sets, six element layers, 2.5D scenes, 11 diagram types and editable decks.",
+    "zh": "成套 PPT 素材、六类元素层、2.5D 场景、11 类图表与可编辑整册。"
   },
   "metadata": {
     "categories": {
@@ -61,8 +61,8 @@
         "zh": "素材工坊 · PPT 素材与整册生成"
       },
       "description": {
-        "en": "One prompt to PPT material sets, editable decks, vector scenes and 11 diagram types.",
-        "zh": "一句话生成成套 PPT 素材、可编辑整册、矢量场景与 11 类图表。"
+        "en": "One prompt to editable decks with image, shape, type, icon, chart and native motion layers.",
+        "zh": "一句话生成可编辑整册：图片、形状、文字、图标、图表与原生动画六层可按页接入。"
       },
       "icon": "./icon.svg",
       "author": "linxitie",
@@ -78,8 +78,10 @@
           "slides",
           "isometric",
           "diagram",
-          "xmind",
-          "drawio",
+          "animation",
+          "chart",
+          "icon",
+          "typography",
           "design"
         ],
         "labels": [
@@ -94,12 +96,12 @@
       },
       "versions": [
         {
-          "version": "1.0.0",
-          "publishTimestamp": 1796216702,
+          "version": "1.1.0",
+          "publishTimestamp": 1796462781,
           "source": {
             "type": "git",
             "url": "https://github.com/linxitie/dsh-ppt-asset-studio",
-            "commit": "3999133997ff7728d6b07de5b85db8f3514ea64f"
+            "commit": "c6133685cd2f75eb4b43551269ceb98aab20d869"
           },
           "engines": {
             "dsh": ">=0.2.1-rc.2 <0.3.0"
