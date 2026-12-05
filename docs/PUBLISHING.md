@@ -7,7 +7,7 @@
 - 仓库：`https://github.com/linxitie/dsh-ppt-asset-studio`
 - 远端：`git@github-ppt:linxitie/dsh-ppt-asset-studio.git`（SSH）
 - 版本：`1.1.0`
-- 远端 `main` 与 tag `v1.1.0`：`bc49aed819d485eea662e3bb5d33fcd150bb480a`
+- tag `v1.1.0`：`bc49aed819d485eea662e3bb5d33fcd150bb480a`；`main` 最新为发布后的文档提交 `1bf3e81`
 - 市场索引（线上）：
   `https://linxitie.github.io/dsh-ppt-asset-studio/market/index.json`
 - Pages：Source = Deploy from a branch，Branch = `main`，目录 = `/docs`；Custom domain 必须留空。
