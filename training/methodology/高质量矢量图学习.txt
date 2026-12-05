@@ -1,0 +1,162 @@
+当前矢量化输出的“几何堆砌感”与“纸张感”，根源在于让模型直接编写 SVG 路径并裸绘矩形。要复现图二、图三中具备纵深、材质与结构逻辑的 2.5D 等距视觉，核心路径是：**将大模型降维为“拓扑关系描述器”，由本地确定性等距引擎接管坐标计算与光影渲染，组件库提供带材质参数的三维基础件**。
+
+---
+
+## 视觉差异的缺陷溯源
+
+现有插件方案与参考图的核心差距集中在四个维度：
+
+| 维度 | 现有方案 | 参考图要求 |
+|---|---|---|
+| 投影 | 模型手写坐标，透视不稳定 | 统一 30° 等轴测投影，三轴夹角 120° |
+| 材质 | 纯色填充，无光影分级 | 每个面 3–4 阶色调（顶面高光、左面中调、右面暗调、边线冷光）|
+| 组件 | 裸矩形堆砌 | 预置带厚度、圆角、内凹接缝的立体模块 |
+| 关系 | 独立摆放，无连接语义 | 通过“附着点”自动对齐，数据流由贝塞尔曲线与粒子动画表达 |
+
+**解决方案**：采用“**DSL 拓扑描述 → 确定性布局引擎 → 等距组件库装配 → 材质渲染**”的流水线。模型只声明“A 在 B 的顶部”“数据从 C 流向 D”，完全不碰坐标数字。
+
+
+## 一、本地组件库搭建方案
+
+**结论：采用“开源等距组件库为基础 + 人工精修材质 + 系统化导入管线和标签体系”的组合方式，不需要从零手绘。**
+
+### 可复用的开源基础
+
+FossFLOW 内置了丰富的等距组件库，支持 PNG/JPG/SVG 格式的自定义图标导入，并自动缩放到统一的 3D 比例，适合作为组件库的起点。`isometric-compiler-ui` 提供了“附着点（attachment point）”机制——每个 3D 形状带 Top / Front Left / Front Right 三个连接位，新组件通过附着点挂载到已有组件上，保证几何连续性。iso-topology 内置 200+ 品牌图标，可直接复用其云服务、数据库等常见架构元素的等距版本。
+
+### 组件库的三层结构
+
+```
+components/
+  primitives/       # 等距基础几何体（无业务语义）
+    iso-cube-1x1.svg
+    iso-cube-1x2.svg
+    iso-cylinder.svg
+    iso-layer-plate.svg
+  devices/          # 带科技语义的硬件/基础设施件
+    server-rack.svg
+    database-stack.svg
+    cloud-node.svg
+    shield-gateway.svg
+  composites/       # 可复用的组合模板
+    tech-stack-3layer.svg
+    data-pipeline.svg
+```
+
+### 人工导入的规范
+
+每个组件必须附带一份 `.meta.json`，声明其在等距空间中的尺寸和附着点坐标，供布局引擎自动对齐：
+
+```json
+{
+  "id": "server-rack",
+  "gridSize": {"x": 1, "y": 1, "z": 2},
+  "attachments": {
+    "top": {"x": 0.5, "y": 0.5, "z": 2},
+    "frontLeft": {"x": 0, "y": 1, "z": 0},
+    "frontRight": {"x": 1, "y": 1, "z": 0}
+  },
+  "materialPreset": "tech-blue-dark"
+}
+```
+
+导入流程：外部 SVG 图标 → 等距投影变换（30° 轴向缩放）→ 挂载材质预设 → 写入 `gridSize` 和 `attachments` → 注册到 SQLite 组件索引。FossFLOW 的图标自动缩放逻辑可以直接复用：导入时按组件库的平均 3D 尺寸归一化，避免手动调比例。
+
+### 是否需要 Skills / MCP
+
+组件库本身是**静态资产**，不需要 MCP 或 Skill 来“管理”。MCP 的价值在于让多个 Agent 共享组件检索能力；如果插件是单 Agent 架构，直接用本地 SQLite 索引查询即可，不必引入协议层。iso-topology 提供了 Agent-first 的 CLI 和 SKILL.md 封装模式，可以作为“如何让 Agent 正确调用组件库”的参考，但不需要把整个工具链打包成 MCP Server。
+
+
+## 二、数学投影渲染引擎的搭建
+
+**最合理的方案：不实现通用 3D 引擎，而是实现一个“等距 DSL 求解器 + 四阶着色器 + 深度排序器”的轻量管线。** melonJS 和 bloody-engine 这类完整游戏引擎对于 PPT 素材生成而言过重，而且它们面向的是实时渲染和交互，不是确定性 SVG 输出。真正需要的是 iso-topology 式的确定性布局能力：模型输出关系，求解器算坐标，渲染器出 SVG。
+
+### 投影公式（引擎内置，模型永不接触）
+
+```javascript
+const COS30 = Math.cos(Math.PI / 6); // ≈ 0.866
+const SIN30 = Math.sin(Math.PI / 6); // 0.5
+
+function isoProject(x, y, z, tileSize = 64) {
+  return {
+    screenX: (x - y) * COS30 * tileSize,
+    screenY: (x + y) * SIN30 * tileSize - z * tileSize
+  };
+}
+```
+
+所有组件的顶点坐标由引擎根据其 `gridSize` 和 `attachments` 自动计算，模型只输出 `place(server-rack, at: [2, 1, 0])` 或 `attach(cloud-node, to: server-rack.top)`。
+
+### 四阶着色器（复现参考图的立体质感）
+
+参考图的核心视觉特征是**每个立方体面都有独立的明暗层级**，而不是单一填充色。渲染引擎在生成 SVG 时，对每个等距块应用四阶色调：
+
+| 面 | 色调角色 | 参考色（科技蓝预设） |
+|---|---|---|
+| 顶面 | 高光面 | `#2A5A9A` → 径向渐变提亮中心 |
+| 左前侧面 | 中间调 | `#1B3D6E` |
+| 右前侧面 | 暗调 | `#0F2647` |
+| 边线 | 冷光轮廓 | `1px`，`#39E5FF`，透明度 0.4–0.6 |
+
+Anatomy 项目的 `iso-kit.mjs` 正是采用了这种“四阶色调明暗模型”，并且内置了“几何防穿透审计”来避免深度排序错误。可以直接参考它的着色内核设计。
+
+**发光与数据流**：连接线使用 `feGaussianBlur` + `feMerge` 双层滤镜生成辉光；流动粒子用 `stroke-dasharray` + `stroke-dashoffset` 的 CSS 动画驱动，在 Web Engine 中可播放，导出 SVG 时保留为静态虚线+发光样式。
+
+### 深度排序（避免组件前后穿插错误）
+
+等距渲染的经典问题是“先画的组件被后画的遮挡”。引擎在渲染前必须按 `(x + y + z)` 升序排序：先画远处的组件，再画近处的组件。`isometric-compiler-ui` 的“附着点相对定位”机制天然保证了层级顺序——组件只能挂载到已存在组件的可见面上，不需要额外处理遮挡。
+
+
+## 三、案例测试：系统性修正方案（全流程）
+
+### 3.1 模型输出的 DSL 规范（极简，零坐标）
+
+```yaml
+scene: "公安信息化顶层设计"
+preset: tech-blue-dark
+stack:
+  - layer: "数据层"
+    components:
+      - id: db-cluster
+        type: database-stack
+        size: [2, 2, 1]
+  - layer: "应用层"
+    components:
+      - id: app-cluster
+        type: server-rack
+        size: [1, 2, 2]
+        attach: db-cluster.top
+links:
+  - from: db-cluster.right
+    to: app-cluster.frontLeft
+    style: data-flow
+```
+
+模型只声明**堆叠顺序、组件类型、附着关系、流向**，完全不写 `x/y/z` 数值。iso-topology 的 DSL 设计正是这个思路：“你声明关系，求解器做几何”（You never compute coordinates — you declare relations and the solver does the geometry）。
+
+### 3.2 渲染管线的三个确定性阶段
+
+**阶段一：拓扑求解**。读取 DSL，根据 `attach` 关系和组件的 `gridSize` 计算每个组件的绝对网格坐标。规则：挂载到 `A.top` 的组件，其 `z` 坐标 = A 的 `z` + A 的 `size.z`；`x/y` 继承 A 的 `x/y`。
+
+**阶段二：等距投影 + 深度排序**。将网格坐标投影为屏幕坐标，按 `x+y+z` 排序，生成渲染顺序列表。
+
+**阶段三：SVG 装配 + 材质渲染**。按顺序从组件库读取 SVG 片段，注入四阶色调、边线冷光、渐变滤镜，连接线用贝塞尔曲线从源组件的 `frontRight` 附着点连接到目标组件的 `frontLeft` 附着点。
+
+### 3.3 Token 消耗对比
+
+| 方案 | 单次生成 Token 量 | 视觉质量 |
+|---|---|---|
+| 模型直写 SVG 路径 | 2000–5000+ | 几何不稳定，材质无保障 |
+| **DSL + 引擎装配** | **200–500** | **组件库保证几何精度，着色器保证材质质感** |
+
+模型生成的 DSL 用 YAML 表达，比完整 SVG 路径短一个数量级，而且可以通过 `isotopo validate` 式的语法校验在渲染前拦截非法关系。
+
+
+## 四、是否需要“逐步引导”
+
+**如果采用上述“DSL + 组件库 + 确定性引擎”方案，可以做到“一步到位”的高质量输出，不需要逐步引导模型去“修正画歪的路径”。** 因为模型的输出从“手写几何”退化为“声明关系”，几何正确性由引擎的投影公式和组件库的附着点机制保证，不依赖模型的绘图精度。iso-topology 的实践已经验证了这一点：LLM 生成 DSL，`validate` 命令在渲染前做合法性自检，非法则 `suggest` 修复建议，整个流程不需要人工介入几何纠错。
+
+唯一需要“引导”的环节是**组件选择**：如果用户需求涉及组件库中不存在的业务对象（例如“量子密钥分发节点”），引擎会回退为“用基础几何体组合近似表达”，并在输出中标记 `approximate: true`。此时可以提示用户上传自定义 SVG 图标，经过导入管线注册后即可参与后续渲染。
+
+
+**总结**：本地组件库以 FossFLOW / isometric-compiler-ui 的等距基础件为起点，人工补充带四阶材质的科技语义组件；投影引擎采用“DSL 关系求解 + 30° 等距投影 + 四阶着色 + 深度排序”的轻量确定性管线；模型输出从坐标级降至关系级，Token 消耗降低一个数量级，视觉质量由组件库和着色器共同保障。这条路径的产出物是**可编辑的原生 SVG**，在 PPTX 中保留为 DrawingML 形状，兼顾了图二、图三的视觉精度与 PPT 场景的工程可编辑性。

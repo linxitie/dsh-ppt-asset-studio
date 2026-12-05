@@ -1,0 +1,195 @@
+{
+  "version": "1.0.0",
+  "updated": "2026-12-05",
+  "scope": "dsh-ppt-animation-design-kb 的机器可读增量；仅新增 animation_rules_ext，绝不覆盖 decision-tables.json 既有键",
+  "merge_policy": {
+    "mode": "additive_only",
+    "forbidden_overrides": [
+      "animation_rules.max_per_page",
+      "animation_rules.duration_s",
+      "animation_rules.whitelist",
+      "animation_rules.blacklist",
+      "animation_rules.morph.capability",
+      "animation_rules.academic_motion",
+      "scene_presets.*.motion",
+      "creativity_dials",
+      "audit_thresholds",
+      "hard_gates"
+    ],
+    "on_conflict": "报 CNF-M* 给用户二选一，不靠出现顺序取后者；HARD-01..10 与 false 能力不可被覆盖"
+  },
+  "animation_rules_ext": {
+    "concept_split": {
+      "transition_layer": {
+        "tab": "切换",
+        "xml": "p:transition / mc:AlternateContent > p159:morph",
+        "covers": ["position", "scale", "rotation", "shape", "crop", "flip", "color", "words", "characters", "3d_rotation"],
+        "constrained_by": ["CAP-S03", "AG1", "MQ-CP-*", "RY-05"],
+        "not_affected_by": "animation_rules.blacklist"
+      },
+      "element_animation_layer": {
+        "tab": "动画",
+        "xml": "p:timing > p:tnLst",
+        "covers": ["entrance", "emphasis", "exit", "motion_path"],
+        "constrained_by": ["ANI-01", "ANI-03", "ANI-07", "AUD-17", "animation_rules.blacklist"],
+        "counted_in": "animation_rules.max_per_page"
+      }
+    },
+    "gates": {
+      "order": ["AG0", "AG1", "AG2", "AG5", "AG3", "AG4"],
+      "precedence": "AG0 > AG1 > AG2 > AG5 > AG3 > AG4",
+      "AG0": {"name": "动画必要性", "type": "HARD", "on_fail": "no_animation_output", "inputs": ["scene_presets.motion", "creativity_dials", "outline.relation", "common_objects"]},
+      "AG1": {"name": "能力可达性", "type": "HARD", "on_fail": "downgrade_or_manual_checklist", "inputs": ["route_id", "capability_level", "precondition", "target_version"]},
+      "AG2": {"name": "信息与叙事对齐", "type": "HARD", "on_fail": "ANI-02 或 progressive disclosure"},
+      "AG3": {"name": "场景与风格", "type": "SOFT_with_CNF", "on_fail": "CNF-M01..08"},
+      "AG4": {"name": "节奏与层级", "type": "HARD", "on_fail": "减动画 / 分组 / 关闭自动翻转"},
+      "AG5": {"name": "可访问性与兼容", "type": "HARD", "on_fail": "阻断，报 F17 / F19"}
+    },
+    "no_animation_output": {
+      "required_fields": ["reason_code", "evidence", "alternative", "static_build_spec", "user_visible_statement"],
+      "reason_codes": {
+        "R-NO-DYNAMIC": "内容非动态系统，静态关键帧等价",
+        "R-NO-COMMON": "前后页无共同对象，Morph 会静默退化为整页淡出",
+        "R-NO-CAP": "目标通道不支持或 capability_level=false",
+        "R-NO-SCENE": "scene_presets.motion=none",
+        "R-NO-DELIVER": "PDF 传阅 / 打印 / 远程低帧共享",
+        "R-NO-ACCESS": "reduced_motion 或前庭敏感需求"
+      },
+      "strict_forbidden": [
+        "为了有动效给每页套通用淡入",
+        "用生成视频/GIF 冒充原生动画并称可编辑",
+        "把无动画写成已完成动画设计",
+        "在 no_animation_output 里夹带 p:timing 节点"
+      ]
+    },
+    "capability_routes": {
+      "precedence": "false 能力 > HARD-04 > 用户明确指定 > 知识库推荐 > 默认",
+      "ROUTE-01": {"family": "淡入/擦除/放大强调/路径移动/光扫/数字滚动/文件夹推动", "channel": "dsh-pptx-anim: p:timing(animEffect) + p:transition", "level": "auto", "cap": "CAP-A07", "verify": "pptx_anim_validate 通过；形状按 s01… 命名；单页节点 <=25"},
+      "ROUTE-02": {"family": "Morph 六维", "channel": "跨页状态对 + !! 对象名 + p159:morph 双分支", "level": "semi", "cap": "CAP-S03", "verify": "F5 预览确认对象级移动而非整页淡出"},
+      "ROUTE-03": {"family": "图片轮播/展示细节/动态目录", "channel": "ROUTE-02 + 裁剪窗口与层级一致", "level": "semi", "cap": "ANI-06", "verify": "裁切方向尺寸一致、修饰参数格式刷一致"},
+      "ROUTE-04": {"family": "字词级重排/回文造词", "channel": "ROUTE-02 + option=byWord|byChar", "level": "auto", "cap": "官方支持", "verify": "最终态为可编辑文本"},
+      "ROUTE-05": {"family": "部件级解构（布尔/镂空/笔画块）", "channel": "预生成 custGeom + !! 强制配对", "level": "semi", "cap": "CAP-S01 + CAP-S03", "verify": "结果可选中可改填充、非 PNG"},
+      "ROUTE-06": {"family": "笔画级逐笔书写", "channel": "manual_checklist only", "level": "false", "cap": "CAP-F02", "verify": "交付话术显式声明不是逐笔"},
+      "ROUTE-07": {"family": "3D 模型/可旋转模型", "channel": "manual_checklist only", "level": "false", "cap": "CAP-F03 / ANI-08", "verify": "多视角静态图 + 占位框"},
+      "ROUTE-08": {"family": "图表变化", "channel": "原生图表数据更新 + 分步静态页", "level": "auto", "cap": "hard_veto: charts don't morph", "verify": "数值与结论条一致"}
+    },
+    "morph_contract": {
+      "object_name_prefix": "!!",
+      "mapping": "1:1 且单页唯一",
+      "applied_to": "后一页",
+      "options": ["byObject", "byWord", "byChar"],
+      "namespace": "http://schemas.microsoft.com/office/powerpoint/2015/09/main",
+      "wrapper": {"choice_requires": "p159", "fallback": "p:fade", "mc_ignorable": "p159"},
+      "xml_order": ["p:cSld", "p:clrMapOvr", "mc:AlternateContent > p:transition", "p:timing"],
+      "geometry": {"custom_shape_vertex_count_must_match": true, "draw_direction_must_match": true, "multi_hole_shapes_supported": false},
+      "timing_tree": "p:timing > p:tnLst > p:par(tmRoot) > p:seq(mainSeq) > ...",
+      "stCondLst_must_be_nonempty": true,
+      "shape_id_rule": "修改已有形状，禁止删除重建",
+      "version_fallback": "PowerPoint 2016 未打指定更新时退化为 Fade，必须写 downgrade_reason"
+    },
+    "morph_dimensions": {
+      "D1_position": "位置",
+      "D2_scale": "大小",
+      "D3_angle": "平面旋转",
+      "D4_shape": "形态",
+      "D5_crop": "裁剪",
+      "D6_flip": "水平/垂直翻转",
+      "X1_color": "颜色与格式",
+      "X2_text": "文字/字符级",
+      "X3_3d": "三维旋转（A 级官方支持，C 级冲突已记录）",
+      "X4_time": "切换时长统一控制整页，靠变化幅度做视差"
+    },
+    "combination_matrix": {
+      "preferred": ["位置x大小", "大小x裁剪", "位置x裁剪", "任意维x颜色", "位置x角度", "大小x形态"],
+      "conditional": ["位置x形态", "位置x翻转", "大小x角度", "角度x形态", "形态x翻转", "任意维x文字", "任意维x三维旋转", "任意维x光扫", "六维x视差", "六维x循环>5s", "六维x远程共享"],
+      "forbidden": ["大小x翻转", "角度x裁剪", "角度x翻转", "形态x裁剪", "裁剪x翻转", "六维x图表", "六维x逐笔拆分", "六维x元素入场飞入", "六维x多路径交叉", "六维x自动翻转", "六维x每页不同切换", "六维xPDF传阅", "六维xmotion=none"]
+    },
+    "rhythm": {
+      "duration_ref": "animation_rules.duration_s",
+      "duration_out_of_range": "WAIVER + design_rationale",
+      "smooth_start": true,
+      "smooth_end": true,
+      "auto_reverse": false,
+      "rewind_at_end": false,
+      "stagger_ref": "animation_rules_ext.rhythm.stagger_by_scene",
+      "stagger_by_scene": {"none": 0, "low": 1, "medium_low": 1, "medium": 2, "high": 3},
+      "grouping": "次要元素 with_previous，压缩累计等待",
+      "max_animation_events_per_page_ref": "animation_rules.max_per_page",
+      "max_motion_path_per_page": 1,
+      "focus_count_per_page": 1,
+      "transition_styles_per_deck_max": 2,
+      "narration_anchor_required": true,
+      "static_variant_must_pass": true
+    },
+    "accessibility": {
+      "flash_per_second_max": 3,
+      "auto_motion_over_5s_requires": ["pause", "stop", "hide"],
+      "reduced_motion_variant": "静态姿态或短淡入",
+      "vestibular_triggers": ["parallax", "large_scale_zoom", "full_page_slide", "infinite_loop"],
+      "static_variant_required": true,
+      "no_animation_pptx_required": true
+    },
+    "delivery_modes": {
+      "live_projector": "可保留动效，须 F5 预览",
+      "remote_share": "优先静态分步页，动效降级",
+      "pdf_handout": "强制无动画版",
+      "video_export": "目标版本实测，写兼容说明"
+    },
+    "anti_ai": {
+      "veto": ["每页都有动画且无逐页 rationale", "动画与结论条无关"],
+      "signals": ["一键罐头动画", "每页淡入", "飞入/弹跳/旋转/逐字", "3D立方体/翻页/涡流", "每页切换不同", "箭头绕圈", "震动/闪白/冲击模糊/速度线", "全屏抽象科技感", "无关开场", "结尾三联画", "同步齐闪", "自动翻转回弹", "循环不停", "远程共享高动效"],
+      "editorial_passes": ["删掉不服务结论的动效", "只为关联/分步/强调/因果保留", "统一时长缓动与切换风格，补静态变体与预览记录"]
+    },
+    "quality_gate_families": {
+      "MQ-ND": {"name": "必要性", "count": 8, "level": "P0/P1/P2"},
+      "MQ-CP": {"name": "能力与前置", "count": 10, "level": "P0"},
+      "MQ-GO": {"name": "几何与安全区", "count": 8, "level": "P0/P1"},
+      "MQ-RH": {"name": "节奏", "count": 8, "level": "P0/P1/P2"},
+      "MQ-CS": {"name": "一致性", "count": 6, "level": "P0/P1"},
+      "MQ-AC": {"name": "可访问性", "count": 6, "level": "P0/P1"},
+      "MQ-PQ": {"name": "播放与兼容", "count": 10, "level": "P0/P1/P2"},
+      "total": 56,
+      "failure_code_mapping": {"F17": "动画超限 / 备注缺失 / 链接未清", "F19": "pptx 需修复 / 兼容失败"}
+    },
+    "kb_query_triggers": {
+      "necessity": ["要不要动画", "需要动效吗", "别加动画", "静态就好", "动画太多"],
+      "morph": ["平滑", "平滑切换", "Morph", "Magic Move", "翻转", "变身", "圆变方", "!!"],
+      "six_dims": ["位置变化", "放大缩小", "旋转角度", "形态变化", "裁剪", "水平翻转", "三维旋转"],
+      "text_split": ["文字拆分", "拆字", "笔画", "逐笔", "笔顺", "镂空字", "布尔", "剪除", "重组"],
+      "carousel": ["图片轮播", "多图切换", "展示细节", "局部放大", "放大镜", "动态目录"],
+      "path": ["路径动画", "动作路径", "自定义路径", "数字滚动", "文件夹推动", "创意封面"],
+      "transition": ["页面切换", "转场", "遮罩转场", "视差", "镜头推进", "时光机", "缩放定位"],
+      "rhythm": ["动画节奏", "缓动", "平滑开始", "错峰", "延迟", "时长", "自动翻转", "定格"],
+      "anti_ai": ["AI感", "土", "模板感", "去模板", "不要太花", "高级感"],
+      "query_discipline": "一次 3–6 块；命中后输出 ID 与出处；不得把整册塞进上下文"
+    },
+    "conflicts": {
+      "CNF-M01": "motion=none/low 场景要求高动效，或把切换层旋转当元素入场旋转",
+      "CNF-M02": "CRD-0 极简却要求光扫/文字云/镂空字",
+      "CNF-M03": "PDF 传阅要求 Morph",
+      "CNF-M04": "远程共享要求视差/大幅缩放",
+      "CNF-M05": "要求笔画级拆分且全自动",
+      "CNF-M06": "一页多个强调",
+      "CNF-M07": "前后页无共同对象却要 Morph",
+      "CNF-M08": "要求图表 Morph"
+    },
+    "degrade_chain": [
+      "AG0 不通过 → no_animation_output + 静态分步页",
+      "ROUTE-02 前置不满足 → 命名清单 + 待人工确认",
+      "p159:morph 版本不支持 → mc:Fallback 的 p:fade + downgrade_reason",
+      "顶点签名不匹配 → 保守形状或静态前后对比",
+      "ROUTE-01 timing 写入失败 → progressive disclosure，不手写残缺 timing 树",
+      "ROUTE-05 布尔不可用 → ROUTE-04 并声明未做布尔解构",
+      "ROUTE-06 要求逐笔 → 人工清单 + 逐词淡入，显式声明不是逐笔",
+      "远程/PDF 交付 → 无动画版",
+      "全部失败 → F17/F19 + 3 个互斥人工候选，重试上限 2 次"
+    ],
+    "learning_gates": ["LG1_parse", "LG2_capability", "LG3_geometry", "LG4_reuse"],
+    "runtime_budget": {
+      "system_prompt_chinese_chars_max": 1200,
+      "cards_per_recall_max": 5,
+      "cases_per_recall_max": 3,
+      "full_kb_in_context": false
+    }
+  }
+}

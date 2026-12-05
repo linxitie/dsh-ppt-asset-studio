@@ -172,6 +172,9 @@ export function extractText(svg) {
       const family = (attr(tag, 'font-family') ?? '').split(',')[0].replace(/['"]/g, '').trim();
       const weight = attr(tag, 'font-weight');
       const ls = parseFloat(attr(tag, 'letter-spacing') ?? '0') || 0;
+      const vertical = /^(tb|vertical)/.test(attr(tag, 'writing-mode') ?? '');
+      const dataW = parseFloat(attr(tag, 'data-w') ?? '0') || 0;
+      const dataH = parseFloat(attr(tag, 'data-h') ?? '0') || 0;
 
       let lineHeight = size * 1.3;
       if (lineY.length > 1 && lineY.every((v) => Number.isFinite(v))) {
@@ -181,8 +184,8 @@ export function extractText(svg) {
 
       // 文本框宽必须留余量：估算宽度只是"够用"，实际字体度量更宽时
       // PowerPoint 会折行（副标被切成两行就是这个原因），给 12% + 0.3em 缓冲
-      const width = Math.max(estimateWidth(lines, size, ls) * 1.12 + size * 0.3, 80);
-      const height = lineHeight * lines.length + size * 0.3;
+      const width = vertical && dataW ? dataW : Math.max(estimateWidth(lines, size, ls) * 1.12 + size * 0.3, 80);
+      const height = vertical && dataH ? dataH : lineHeight * lines.length + size * 0.3;
       let left = x;
       if (anchor === 'middle') left = x - width / 2;
       else if (anchor === 'end') left = x - width;
@@ -190,7 +193,7 @@ export function extractText(svg) {
       blocks.push({
         lines,
         left: Math.round(left),
-        top: Math.round(y - size * 0.84),
+        top: Math.round(y - (vertical ? size : size * 0.84)),
         width: Math.round(width),
         height: Math.round(height),
         size,
@@ -199,6 +202,8 @@ export function extractText(svg) {
         bold: Number(weight ?? 400) >= 600,
         color: color.startsWith('#') ? color : null,
         align: anchor === 'middle' ? 'center' : anchor === 'end' ? 'right' : 'left',
+        vertical,
+        tracking: ls,
       });
       continue;
     }

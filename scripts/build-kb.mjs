@@ -28,9 +28,13 @@ const FILE_KEYS = {
   'rules/17_hard_gates.md': 'gate',
   'rules/18_stage_cards.md': 'stage',
   'rules/19_boundary_cases.md': 'boundary',
+  'rules/56_shapes.md': 'shape',
+  'rules/57_typography.md': 'typography',
 };
 
-const RULE_RE = /\b(?:HARD|HEU|GATE|STG|BC|GAT|FLW|OUT|ENG|CAP|CNF|LAY|PAL|SCN|STY|AUD|BAS|GRD|COL|CRD|FIX|DEL|REV)-[A-Z]?\d{1,2}\b/g;
+// BG/IM/PT/IMG-H|A|V 是图片元素专项卡的编号；它们没有长规则前缀，必须单独列，
+// 否则图片卡入库后 ruleRefs 全为空，检索只能靠正文词频，卡与卡之间也连不起来。
+const RULE_RE = /\b(?:(?:SH|FX|GO|CR|TF|TC|TD|TX|TQ)-\d{1,2}|SHAPE-[HA]\d{1,2}|TYPE-[HA]\d{1,2}|W\d{2}|HARD|HEU|GATE|STG|BC|GAT|FLW|OUT|ENG|CAP|CNF|LAY|PAL|SCN|STY|AUD|BAS|GRD|COL|CRD|FIX|DEL|REV|BG|IM|PT|IMG-[HAV])-[A-Z]?\d{1,2}\b/g;
 
 function walk(dir, base = dir, out = []) {
   for (const name of fs.readdirSync(dir)) {

@@ -253,6 +253,146 @@ export const DECK_SPEC = {
   softChecks: ['标题连读成微型议论文', '视觉元素建议 ≤ 3', '字号层级建议 ≤ 3', '无文本溢出', '装饰面积建议 ≤ 20%', '结构随内容变，不套固定版式'],
 };
 
+
+// ── 六、图片元素判断卡：图片不是装饰，是论证的一部分 ─────────
+// 完整卡面见 rules/55_image_elements.md。这里只放机器可读的默认值、预算与硬否决；
+// 默认值全部为 SOFT，只有许可/对比度/几何/可编辑/数据诚实五类能阻断导出。
+export const IMAGE_ASSETS = {
+  gateType: 'SOFT',
+  hardGates: ['license', 'contrast', 'geometry', 'editable', 'data_honesty'],
+  pageBudget: {
+    cover: { area: [0.6, 1], strength: 'high', roles: ['evidence', 'mood', 'metaphor'], textMax: 0.3 },
+    section: { area: [0.4, 1], strength: 'medium-high', roles: ['mood', 'metaphor'] },
+    transition: { area: [0.6, 1], strength: 'high', roles: ['mood'], maxConsecutive: 3 },
+    content: { area: [0, 0.4], strength: 'low', roles: ['evidence', 'structure'] },
+    data: { area: [0, 0.2], strength: 'lowest', roles: ['structure'], photoBackground: false },
+    closing: { area: [0.4, 1], strength: 'medium', roles: ['mood'] },
+  },
+  backgrounds: {
+    'BG-01': { name: '纯色', when: '信息密度高、要克制', fit: ['content', 'data'] },
+    'BG-02': { name: '渐变', when: '科技/金融，需要纵深', fit: ['cover', 'section', 'data'] },
+    'BG-03': { name: '几何纹样', when: '需要结构感但不想放照片', fit: ['content', 'data'] },
+    'BG-04': { name: '图标纹样', when: '能力/生态页，图标同族且低透明', fit: ['section', 'content'] },
+    'BG-05': { name: '磨砂/玻璃/材质', when: '需要质感与分层，不能压字', fit: ['cover', 'section'] },
+    'BG-06': { name: '图片底', when: '情绪或场景优先', fit: ['cover', 'section', 'closing'], requiresMask: true },
+    'BG-07': { name: '复合底', when: '图片 + 纯色/渐变分区，文字安全区明确', fit: ['cover', 'content'] },
+  },
+  imageRoles: {
+    evidence: { name: '证据', use: '真实照片或截图，支撑一句可被质疑的判断', pageRoles: ['content'], license: 'six-fields' },
+    mood: { name: '情绪', use: '场景/人物，建立氛围，不承担事实论证', pageRoles: ['cover', 'section', 'transition', 'closing'] },
+    metaphor: { name: '隐喻', use: '必须写清本体→喻体→共享属性，单套最多 2 次', pageRoles: ['cover', 'section'], maxPerDeck: 2 },
+    structure: { name: '结构', use: '流程图/架构图/关系图，由 diagram_engine 自绘，不进图片检索池', pageRoles: ['content', 'data'], engine: 'diagram' },
+    decoration: { name: '装饰', use: '抽象纹理，默认关闭；内容和数据页禁用', pageRoles: ['cover'], default: false },
+  },
+  layouts: {
+    'PT-01': { name: '均匀纯色蒙版', area: 'full', mask: 'flat' },
+    'PT-02': { name: '透明渐变蒙版', area: 'full', mask: 'gradient' },
+    'PT-03': { name: '模糊/双色调/暗角', area: 'full', mask: 'tone' },
+    'PT-04': { name: '天然留白', area: 'full', mask: 'none', note: '只选自带安静区的图' },
+    'PT-05': { name: '同图复制裁剪', area: 'multi', mask: 'none', note: '同一资产最多 1 页内两次' },
+    'PT-06': { name: '素材池调用', area: 'variable', mask: 'from-pool' },
+    'PT-07': { name: '50/50 分屏', area: 'half', mask: 'seam' },
+    'PT-08': { name: '多等分 2×2/3×3', area: 'grid', mask: 'per-cell' },
+    'PT-09': { name: '多不等分主图 50–70%', area: 'main+support', mask: 'per-cell', minRatio: 3 },
+    'PT-10': { name: '跨屏/出血', area: 'bleed', mask: 'side' },
+    'PT-11': { name: '场景还原', area: 'canvas+vector', mask: 'none', note: '图当画布，中文/数字/图例仍在矢量层' },
+    'PT-12': { name: '异形/图片墙/条带/负空间/纹理洗', area: 'decor', mask: 'shape' },
+  },
+  maskPolicy: {
+    darkBgLightText: 0.20,
+    midBgWhiteText: 0.50,
+    lightBgLightText: 0.60,
+    gradient: [0.90, 0],
+    bottomBand: 0.30,
+    sideColumn: 0.33,
+    minWidth: 1920,
+    bodyContrast: 4.5,
+    largeContrast: 3,
+  },
+  scoring: {
+    weights: { semantic: 0.30, entity: 0.20, role: 0.15, composition: 0.15, mood: 0.10, palette: 0.10 },
+    adopt: 0.72,
+    ab: 0.55,
+    hardVeto: ['license_missing', 'resolution_low', 'watermark_or_logo', 'evidence_generated', 'subject_cropped', 'fabricated_url'],
+  },
+  licenseFields: ['source', 'license', 'author', 'attribution_required', 'retrieved_at', 'original_url'],
+  queryLayers: ['entity', 'scene_action_camera', 'light_color_style', 'mood_modifier'],
+  negativeAlways: ['render', 'illustration', '3d', 'cartoon', 'watermark', 'text', 'logo closeup', 'stock photo collage'],
+  bannedCliche: {
+    growth: 'mountain sunrise',
+    cooperation: 'handshake',
+    synergy: 'puzzle pieces',
+    innovation: 'lightbulb',
+    global: 'globe hologram',
+  },
+  fallbackChain: ['user_asset', 'asset_pool', 'real_photo', 'self_drawn_diagram', 'BG_gradient_or_texture', 'big_number', 'none'],
+  reuse: { perDeckMax: 2, adjacent: false },
+  crop: {
+    ratio: 'from layout',
+    coverage: 'cover without stretching',
+    safeArea: 'normalized 0-1',
+    resolutionFloor: '1280x720',
+    upscaleAllowed: false,
+    onFailure: 'fallback_chain',
+  },
+};
+
+
+
+// ── 七、形状元素判断卡：形状先承载关系，再谈装饰 ─────────────
+// 完整卡面见 rules/56_shapes.md（SH-01..10 / FX-01..06 / GO-01..09 / CR-01..08）。
+// 数值默认 SOFT；只有五类可计算项能阻断导出（许可/几何/可编辑/可读/数据诚实）。
+export const SHAPE_ASSETS = {
+  gateType: 'SOFT',
+  hardGates: ['license', 'geometry', 'editable', 'readability', 'data_honesty'],
+  roles: {
+    structural: { name: '结构性', use: '流程/架构/层级/关系，删掉就讲不清', pageRoles: ['content', 'data'], default: true },
+    emphasis: { name: '强调性', use: '把核心判断从并列项中拉出来', pageRoles: ['cover', 'content', 'data'], needs: ['core_claim', 'parallel_items>=2'] },
+    enrichment: { name: '丰富性', use: '文本轻、关系明确时补视觉锚点', pageRoles: ['section', 'content', 'data'], needs: ['light_text', 'relation'] },
+    creative: { name: '创意性', use: '封面/封底/章节的情绪与记忆点', pageRoles: ['cover', 'section', 'closing'], needs: ['light_text', 'stakes!=regulated'] },
+  },
+  rolePriority: ['creative', 'emphasis', 'enrichment', 'structural'],
+  families: {
+    'SH-01': { name: '容器卡', invariant: '同层级同容器，只有一个关键项换色', when: '并列要点 2–4 条' },
+    'SH-02': { name: '流程节点', invariant: '节点顺序=阅读顺序，箭头只指一个方向', when: '步骤/阶段 2–5 个' },
+    'SH-03': { name: '层级树', invariant: '父级只出现一次，子级不跨层连线', when: '组织/架构/分类' },
+    'SH-04': { name: '数据形', invariant: '长度或面积编码数值，面积差≥2 倍才可比', when: '指标/对比/趋势' },
+    'SH-05': { name: '对照框', invariant: '左右同构，差异项只改一处', when: '现状 vs 目标、方案 A/B' },
+    'SH-06': { name: '循环环', invariant: '首尾相接，节点数 3–4', when: '闭环/迭代/生命周期' },
+    'SH-07': { name: '时间轴', invariant: '时间方向单一，刻度等距', when: '里程碑/路线图' },
+    'SH-08': { name: '层叠体', invariant: '层间留缝，顶层不压住下层标签', when: '分层架构/能力堆叠' },
+    'SH-09': { name: '焦点靶', invariant: '一个靶心，最多两个同心环', when: '核心/雷达/优先级' },
+    'SH-10': { name: '自由构成', invariant: '只允许一种主形 + 一种辅助形', when: '封面/章节/创意页' },
+  },
+  effects: {
+    'FX-01': { name: '柔和投影', use: '卡片与底图分离', allowance: 0.04 },
+    'FX-02': { name: '内发光', use: '深底上的焦点', allowance: 0.06 },
+    'FX-03': { name: '外发光', use: '只给一个核心形', allowance: 0.06 },
+    'FX-04': { name: '渐变填充', use: '同色相两档，不跨色相', allowance: 0 },
+    'FX-05': { name: '半透明叠层', use: '层叠体/玻璃', allowance: 0.25 },
+    'FX-06': { name: '描边/虚线', use: '关系线与辅助框', allowance: 0 },
+  },
+  geometry: {
+    slide: { width: 13.333, height: 7.5 },
+    safeMargin: 0.5,
+    contentBottom: 6.7,
+    footerTop: 6.85,
+    minimumGap: 0.12,
+    padding: { x: 0.1, y: 0.05 },
+    minFont: 9,
+    fixOrder: ['expand_canvas', 'reduce_padding', 'shorten_text', 'reduce_effect'],
+  },
+  scoring: {
+    weights: { role: 0.2, semantic: 0.15, restraint: 0.15, geometry: 0.15, style: 0.15, feasibility: 0.1, traceability: 0.1 },
+    adopt: 0.72,
+    ab: 0.55,
+  },
+  licenseFields: ['source', 'license', 'author', 'attribution_required', 'retrieved_at', 'original_url'],
+  svgLicenseFields: ['source', 'license', 'original_url'],
+  queryInvariants: ['shape', 'outline', 'icon', 'diagram', 'arrow'],
+  fallbackChain: ['local_shape_family', 'iconify_shape', 'diagram_engine', 'text_only', 'none'],
+};
+
 export function sceneFor(text = '') {
   const t = String(text);
   let best = SCENES[0], score = -1;

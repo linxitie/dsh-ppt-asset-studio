@@ -77,7 +77,9 @@ function photoSplit(pal, rnd, t, bg) {
   s += `<line x1="${nf(PX)}" y1="0" x2="${nf(PX)}" y2="${H}" stroke="${pal.acc}" stroke-width="2" opacity="0.35"/>`;
   // 左侧文字
   s += kicker({ x: M, y: 210, text: t.eyebrow || 'PHOTO EDITION', color: pal.acc });
-  const size = 132;
+  // split 的标题只能待在左栏：9 个字 × 132px 会越过 PX，压到照片主体上。
+  const tLen = Math.max(4, [...String(t.title || '')].length);
+  const size = Math.max(62, Math.min(132, Math.floor((PX - M - 70) / tLen / 1.04)));
   s += T(M, 372, t.title || '', { size, fill: pal.ink, family: 'serif', weight: 800, tracking: 2 });
   s += T(M, 428, t.subtitle || '', { size: 27, fill: mix(pal.ink, '#FFFFFF', 0.3), tracking: 2 });
   s += `<line x1="${M}" y1="486" x2="${M + 150}" y2="486" stroke="${pal.acc}" stroke-width="3" opacity="0.8"/>`;
@@ -197,7 +199,10 @@ export { PHOTO_DEFS };
 
 /** 封面入口：layout 由 kit 决定，可被 background.layout 覆盖 */
 export function coverPhotoV3({ kit, pal, text: t = {}, seed = 1, background }) {
-  const layout = background.layout || PHOTO_LAYOUT[kit?.id] || 'full';
+  // 浅色 kit（flow/fresh/water…）套满版照片时，纸色蒙版会把暗照片洗成灰雾。
+  // 浅底一律走 split：左纸右图，文字区不靠压暗去抢可读性。
+  const light = lum(pal.bg0) >= 0.6;
+  const layout = background.layout || (light ? 'split' : (PHOTO_LAYOUT[kit?.id] || 'full'));
   const rnd = mulberry32(seed * 37 + layout.length);
   const body = layout === 'split' ? photoSplit(pal, rnd, t, background)
     : layout === 'band' ? photoBand(pal, rnd, t, background)

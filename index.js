@@ -52,6 +52,25 @@ import { buildDeckScripts, buildPageScript, validatePageScript, PAGE_TYPES } fro
 import { renderScriptPage } from './源码/PPT设计思维及技巧知识库/设计脚本/script.js';
 import { ingest as kbIngest, kbStats as kbPipeStats, searchKB2, collectDocs as kbCollectDocs, reviewBlock as kbReview, KB_SOURCES, KB_DOMAINS } from './源码/PPT设计思维及技巧知识库/知识检索/pipeline.js';
 import { queryTemplatePool, templatePoolStats } from './源码/素材背景池/囤货与矢量/templatepool.js';
+import { planDeckImages, planMarkdown } from './源码/PPT整体框架设计层/大纲与版式/imageplan.js';
+import { searchImageBrief, imagePoolStats } from './源码/素材背景池/图库接入/imagepool.js';
+import { splitPhotoPage, fullPhotoPage, bandPhotoPage } from './源码/渲染层/实拍与场景/imagelayout.js';
+import { planDeckShapes, planShapePage, shapePlanMarkdown } from './源码/PPT整体框架设计层/大纲与版式/shapeplan.js';
+import { renderShapePage, shapePageToText } from './源码/渲染层/矢量版式/shapelayout.js';
+import { searchShapes, shapeQueriesFor, localShapeCatalog, localShapeMatches, readShapeCache, SHAPE_ICON_SOURCES } from './源码/素材背景池/囤货与矢量/shapesearch.js';
+import { SHAPE_FAMILIES, SHAPE_RECIPES, SHAPE_EFFECTS, SHAPE_OPS, SHAPE_GEOMETRY, SHAPE_SCORING } from './源码/审美层/主题配方/shapekb.js';
+import { TYPE_GEOMETRY, TYPE_FONTS, TYPE_SCENES, TYPE_ROLES, TYPE_METHODS, TYPE_SCALES, TYPE_THEMES, TYPE_PAGE_ROLES, TYPE_CHECKS, searchTypeRecipes, describeTypePlan } from './源码/审美层/主题配方/typographykb.js';
+import { planDeckTypes, typePlanMarkdown } from './源码/PPT整体框架设计层/大纲与版式/typographyplan.js';
+import { renderTypePage, typePageToText } from './源码/渲染层/矢量版式/typelayout.js';
+import { ICON_ROLES, ICON_FAMILIES, ICON_SCENES, ICON_SCALES, ICON_GEOMETRY, ICON_SEMANTICS } from './源码/审美层/主题配方/iconkb.js';
+import { planIconDeck, iconPlanMarkdown } from './源码/PPT整体框架设计层/大纲与版式/iconplan.js';
+import { renderIconPage, iconPageToText, auditIconRender, ICON_THEMES } from './源码/渲染层/矢量版式/iconlayout.js';
+import { searchIcons, fetchIconPack, iconCacheStats } from './源码/素材背景池/囤货与矢量/iconsource.js';
+import { CHART_RELATIONS, CHART_FAMILIES, CHART_SCENES, CHART_THEMES, CHART_RULES, NO_CHART_REASONS } from './源码/审美层/主题配方/chartkb.js';
+import { planChartDeck, planChartPage, chartPlanMarkdown, CHART_DEMO } from './源码/PPT整体框架设计层/大纲与版式/chartplan.js';
+import { renderChartPage, chartNativeSpec, auditChartRender } from './源码/渲染层/矢量版式/chartlayout.js';
+import { planAnimation, attachAnimation, auditAnimation, animationMarkdown } from './源码/PPT设计思维及技巧知识库/动画层/animationplan.js';
+import { SCENE_RULES, MOTION_LEVELS, EFFECTS, TRANSITIONS, RECIPES, NO_ANIMATION, BLACKLIST, inferScene } from './源码/PPT设计思维及技巧知识库/动画层/animationkb.js';
 import { fileURLToPath } from 'node:url';
 import { buildDiagram } from './源码/图表连接层/布局引擎.js';
 import { renderDiagramSvg } from './源码/图表连接层/矢量渲染.js';
@@ -360,7 +379,7 @@ const definition = defineTool({
       type: 'string',
       required: true,
       description: 'compose=生成素材；learn=学习新风格；catalog=列出风格；references=按风格找参考图；photos=取高清实拍/艺术图并入库（Pexafy 一把 key 打通 9 源 + Pixabay，带质量闸门与许可）；harvest=按剩余额度给八套风格补货（每日可调度）；vectors=补/看矢量图标素材（Iconify）；gifs=补/看动图素材（VibeGIF，带尺寸/帧数/透明通道闸门）；police5=智慧警务四套「逐形状可编辑」版（图片/蒙版/文字都是独立形状，可直接导出 pptx）；verify=把已导出的 pptx 用本机 PowerPoint 逐页渲回 PNG 并与预览比对（证明"看到的"就是"导出的"）；clean=擦除素材上的文字/水印，自动判断该扩散填充还是该拒绝；runs=历史记录',
-      enum: ['compose', 'plan', 'audit', 'kb', 'scene', 'outline', 'schemes', 'deck', '3d', 'caps', 'auto', 'learn', 'catalog', 'references', 'photos', 'harvest', 'cnpool', 'vectors', 'gifs', 'police', 'police5', 'verify', 'clean', 'runs', 'assets', 'script', 'kbingest', 'templates', 'iso', 'video', 'diagram'],
+      enum: ['compose', 'plan', 'audit', 'kb', 'scene', 'outline', 'schemes', 'deck', '3d', 'caps', 'auto', 'learn', 'catalog', 'references', 'photos', 'harvest', 'cnpool', 'vectors', 'gifs', 'police', 'police5', 'verify', 'clean', 'runs', 'assets', 'script', 'kbingest', 'templates', 'iso', 'video', 'diagram', 'image', 'shape', 'type', 'icon', 'chart', 'animation'],
     },
     prompt: { type: 'string', description: '用户原始需求或主题描述，用于匹配风格与生成文案（compose/learn 用）' },
     style: { type: 'string', description: '风格 id / 中文名 / 关键词，如 hongqi、科技、白板、国潮；省略则按 prompt 自动匹配' },
@@ -404,6 +423,20 @@ const definition = defineTool({
     photo: { type: 'string', description: '图片材质的本地路径或 URL；给 URL 时会先过质量闸门（真实尺寸≥1600×900、体量≥60KB、比例 1.2–2.6）再入库' },
     providers: { type: 'array', items: { type: 'string' }, description: 'photos/compose 用：指定取图源，如 ["pixabay","pexels","cleveland"]；省略=按 kit 的默认优先级' },
     photoLayout: { type: 'string', description: 'compose 用：封面图片版式，split=右侧整幅画心 / band=下缘撕纸画带 / full=满版加侧向渐变；省略按 kit 默认' },
+    imageOp: { type: 'string', description: 'image 用：plan=逐页配图计划 / search=按一份 brief 检索 / pool=素材池体检 / preview=出 1920×1080 预览 PNG', enum: ['plan', 'search', 'pool', 'preview'] },
+    imageLayout: { type: 'string', description: 'image preview 用：split / full / band，默认 split', enum: ['split', 'full', 'band'] },
+    imageBrief: { type: 'object', description: 'image 用：直接给一份 image_brief（page/page_role/assertion/query_plan…），省略则由 prompt/pages 自动生成', additionalProperties: true },
+    shapeOp: { type: 'string', description: 'shape 用：catalog=形状家族/配方 / search=Iconify 全网检索 / plan=逐页形状计划 / preview=单页 PNG / deck=整册 PNG+可编辑 pptx', enum: ['catalog', 'search', 'plan', 'preview', 'deck'] },
+    shapePages: { type: 'array', description: 'shape 用：逐页 {title,body,role,relation}；省略则由 prompt/outline 推断', items: { type: 'object', additionalProperties: true } },
+    typeOp: { type: 'string', description: 'type 用：catalog=字体/场景/方法全表 / search=检索文字配方 / plan=整册文字计划 / preview=渲首页 / deck=导出可编辑 pptx / audit=逐页质检', enum: ['catalog', 'search', 'plan', 'preview', 'deck', 'audit'] },
+    typePages: { type: 'array', description: 'type 用：逐页 {title,role,text}；role=cover/claim/data/quote/list/section/closing', items: { type: 'object', additionalProperties: true } },
+    iconOp: { type: 'string', description: 'icon 用：catalog / search / plan / preview / deck', enum: ['catalog', 'search', 'plan', 'preview', 'deck'] },
+    iconPages: { type: 'array', description: 'icon 用：逐页 {title,body,role,points}；省略则由 prompt/outline 推断', items: { type: 'object', additionalProperties: true } },
+    chartOp: { type: 'string', description: 'chart 用：catalog / plan / preview / deck；省略按 op 或 catalog', enum: ['catalog', 'plan', 'preview', 'deck'] },
+    chartPages: { type: 'array', items: { type: 'object' }, description: 'chart 用：页面数组，每页 {pageRole,kicker,claim,body,chart:{categories,series,unit,source},metrics,noChart,noChartReason}' },
+    chartData: { type: 'object', description: 'chart 用：单页数据 {categories,series,unit,source}，与 claim/scene 一起生成一页' },
+    animationOp: { type: 'string', description: 'animation 用：catalog=规则/场景/效果表 / plan=逐页动画方案 / audit=只审计 / demo=生成 7 页可播放样张', enum: ['catalog', 'plan', 'audit', 'demo'] },
+    animationPages: { type: 'array', description: 'animation 用：逐页 {pageRole,claim,body,chart,metrics,steps,compare,timeline}；省略用内置 7 页', items: { type: 'object', additionalProperties: true } },
     op: { type: 'string', description: 'assets 用：stats=注册表体检 / build=重建索引 / query=按标签与槽位检索；script 用：build=整册编译 / validate=校验已编译脚本；kbingest 用：stats / ingest / search / review' },
     types: { type: 'array', items: { type: 'string' }, description: 'assets query 用：photo/vector/gif/palette/font/chart/motion/transition/icon/texture/slot' },
     slot: { type: 'string', description: 'assets query 用：图片槽位 cover-hero/plate-evidence/band-strip/texture/portrait/city-cn' },
@@ -1201,6 +1234,346 @@ const definition = defineTool({
       }, null, 2);
     }
 
+
+
+    if (args.action === 'animation') {
+      const op = String(args.animationOp || args.op || 'catalog').toLowerCase();
+      const level = String(args.level || 'medium');
+      const baseDeck = planChartDeck({ ...CHART_DEMO, scene: args.scene || CHART_DEMO.scene });
+      const customPages = Array.isArray(args.animationPages) && args.animationPages.length;
+      // demo 先补一张真封面，再重排页码；否则封面与第 1 页都写 01/N，末页少号。
+      const inputPages = customPages
+        ? args.animationPages
+        : (() => {
+            const cover = planChartPage({
+              pageRole: 'cover',
+              kicker: 'MOTION SYSTEM · 2026',
+              claim: '动画元素层',
+              body: '不是每页都动，只在该动的地方动',
+              coverNote: 'MOTION WITH A REASON',
+            }, { scene: args.scene || CHART_DEMO.scene });
+            const acceptance = {
+              ...baseDeck.pages[5],
+              claim: '验收指标，五项达标',
+              body: '指标对得上，下一步才站得住',
+              metrics: [
+                { value: '5/6', label: '指标达标' },
+                { value: '96%', label: '终端覆盖' },
+                { value: '18分钟', label: '平均处置' },
+              ],
+            };
+            return [cover, ...baseDeck.pages.slice(0, 5), acceptance, baseDeck.pages[6]].map((p, i) => ({ ...p, page: i + 1 }));
+          })();
+      const plan = planAnimation({
+        topic: args.title || (op === 'demo' ? '动画元素层 · 八页样张' : baseDeck.topic),
+        brief: args.prompt || '',
+        scene: args.scene || baseDeck.scene,
+        pages: inputPages,
+        forceLevel: args.level ? level : (op === 'demo' ? 'medium' : ''),
+        accessibility: args.static === true,
+      });
+      if (op === 'catalog') {
+        return JSON.stringify({
+          action: 'animation', op: 'catalog', ok: true,
+          scenes: SCENE_RULES, levels: MOTION_LEVELS, effects: EFFECTS,
+          transitions: TRANSITIONS, recipes: RECIPES, blacklist: BLACKLIST,
+          noAnimationReasons: NO_ANIMATION,
+          decisionOrder: ['AG0 有没有动态信息', 'AG1 场景是否允许动效', 'AG2 能力是否可写入', 'AG5 无障碍/交付', 'AG3 是否服务叙事', 'AG4 节奏与数量'],
+          demo: inputPages.map((p, i) => ({ page: i + 1, role: p.pageRole, claim: p.claim, layout: p.layout })),
+        }, null, 2);
+      }
+      if (op === 'plan' || op === 'audit') {
+        const dir = path.join(cwd, '.asset-studio', 'library', 'animation');
+        fs.mkdirSync(dir, { recursive: true });
+        const base = path.join(dir, 'animation-plan-' + Date.now());
+        fs.writeFileSync(base + '.json', JSON.stringify(plan, null, 2), 'utf8');
+        fs.writeFileSync(base + '.md', animationMarkdown(plan), 'utf8');
+        if (op === 'audit') return JSON.stringify({ action: 'animation', op: 'audit', ok: plan.audit.score >= 70, score: plan.audit.score, issues: plan.audit.issues, plan: rel(base + '.json') }, null, 2);
+        return JSON.stringify({
+          action: 'animation', op: 'plan', ok: true,
+          scene: plan.scene, sceneName: plan.sceneName, motion: plan.motion,
+          score: plan.audit.score, animatedPages: plan.audit.animatedPages, totalPages: plan.audit.totalPages,
+          issues: plan.audit.issues, gates: plan.gates,
+          pages: plan.pagePlans.map((p) => ({
+            page: p.page, role: p.role, transition: p.animation ? p.animation.transition : null,
+            effects: p.animation ? p.animation.effects : [], purpose: p.purpose || null,
+            noAnimation: p.noAnimation ? p.noAnimation.reason_code : null,
+          })),
+          plan: rel(base + '.json'), markdown: rel(base + '.md'),
+        }, null, 2);
+      }
+      if (op !== 'demo') return JSON.stringify({ action: 'animation', ok: false, error: 'op 只支持 catalog / plan / audit / demo' }, null, 2);
+
+      const slug = String(plan.topic || 'animation-demo').replace(/[^\u4e00-\u9fa5a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 26) || 'animation-demo';
+      const outDir = path.join(cwd, '素材样张', '28-动画元素层', slug);
+      fs.mkdirSync(outDir, { recursive: true });
+      const pages = [];
+      for (let i = 0; i < inputPages.length; i++) {
+        const p = inputPages[i];
+        const svg = renderChartPage(p, { native: true, frame: false, total: inputPages.length });
+        const ex = extractText(svg);
+        const png = path.join(outDir, 'slide-' + String(i + 1).padStart(2, '0') + '.png');
+        await renderPng({ svg: ex.bgSvg, outPath: png, width: 1920, height: 1080, scale: 1 });
+        const spec = p.chart ? chartNativeSpec(p) : null;
+        const a = plan.pagePlans[i] && plan.pagePlans[i].animation;
+        pages.push({ bgPng: png, blocks: ex.blocks, charts: spec ? [spec] : [], ...(a ? { animation: a } : {}) });
+      }
+      const pptx = path.join(outDir, slug + '-动画版.pptx');
+      const built = await buildPptx({ pages, outPath: pptx, scriptPath: path.join(PKG_ROOT, 'scripts', 'make-pptx.py') });
+      fs.writeFileSync(path.join(outDir, '动画方案.md'), animationMarkdown(plan) + '\n\n## 说明\n- 动画是 PowerPoint 原生 p:timing / p:transition，可在「动画窗格」里逐条查看和改。\n- 未加动画的页面保留静态版，不强行搭配。\n', 'utf8');
+      fs.writeFileSync(path.join(outDir, 'animation-plan.json'), JSON.stringify(plan, null, 2), 'utf8');
+      return JSON.stringify({
+        action: 'animation', op: 'demo', ok: !!built.ok, reason: built.reason, message: built.message,
+        dir: rel(outDir), pptx: rel(pptx), bytes: built.bytes, pages: pages.length,
+        scene: plan.scene, motion: plan.motion, score: plan.audit.score,
+        animatedPages: plan.audit.animatedPages, totalPages: plan.audit.totalPages,
+        issues: plan.audit.issues,
+        pagePlan: plan.pagePlans.map((p) => ({ page: p.page, role: p.role, animation: p.animation, noAnimation: p.noAnimation ? p.noAnimation.reason_code : null })),
+        files: fs.readdirSync(outDir),
+      }, null, 2);
+    }
+
+    if (args.action === 'chart') {
+      const op = String(args.chartOp || args.op || 'catalog').toLowerCase();
+      const scene = args.scene || 'government';
+      if (op === 'catalog') {
+        return JSON.stringify({
+          action: 'chart', op: 'catalog', ok: true,
+          relations: CHART_RELATIONS, families: CHART_FAMILIES, scenes: CHART_SCENES,
+          themes: Object.keys(CHART_THEMES), rules: CHART_RULES, noChartReasons: NO_CHART_REASONS,
+          demo: CHART_DEMO.pages.map((p) => ({ pageRole: p.pageRole, claim: p.claim, layout: p.chart ? 'chart' : 'no_chart' })),
+        }, null, 2);
+      }
+      const input = Array.isArray(args.chartPages) && args.chartPages.length
+        ? { topic: args.title || '图表方案', scene, pages: args.chartPages }
+        : { ...CHART_DEMO, scene };
+      const deck = planChartDeck(input);
+      if (op === 'plan') {
+        const dir = path.join(cwd, '.asset-studio', 'library', 'charts');
+        fs.mkdirSync(dir, { recursive: true });
+        const base = path.join(dir, 'chart-plan-' + Date.now());
+        fs.writeFileSync(base + '.json', JSON.stringify(deck, null, 2), 'utf8');
+        fs.writeFileSync(base + '.md', chartPlanMarkdown(deck), 'utf8');
+        return JSON.stringify({
+          action: 'chart', op: 'plan', ok: true, topic: deck.topic, scene: deck.scene,
+          summary: deck.summary, plan: rel(base + '.json'), markdown: rel(base + '.md'),
+          decisions: deck.pages.map((p) => ({
+            page: p.page, layout: p.layout, claim: p.claim,
+            relation: p.chart ? p.relation : null, family: p.chart ? p.family : null,
+            highlight: p.highlight ? p.chart.categories[p.highlight.index] : null,
+            noChart: p.noChart || null, why: p.decision ? p.decision.why : null,
+          })),
+        }, null, 2);
+      }
+      if (op === 'preview') {
+        const n = Math.max(1, Math.min(deck.pages.length, Number(args.page) || 1));
+        const p = deck.pages[n - 1];
+        const svg = renderChartPage(p, { native: false, total: deck.pages.length });
+        const dir = path.join(cwd, '.asset-studio', 'library', 'charts');
+        fs.mkdirSync(dir, { recursive: true });
+        const out = path.join(dir, 'chart-preview-' + n + '.png');
+        const png = await renderPng({ svg, outPath: out, width: 1920, height: 1080, scale: 1 });
+        return JSON.stringify({ action: 'chart', op: 'preview', ok: png.ok !== false, page: n, layout: p.layout, claim: p.claim, png: rel(out), file: rel(out) }, null, 2);
+      }
+      const slug = String(deck.topic || 'chart-deck').replace(/[^\u4e00-\u9fa5a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 28) || 'chart-deck';
+      const outDir = path.join(cwd, '素材样张', '27-图表元素层', slug);
+      fs.mkdirSync(outDir, { recursive: true });
+      const pages = [];
+      for (let i = 0; i < deck.pages.length; i++) {
+        const p = deck.pages[i];
+        const svg = renderChartPage(p, { native: true, frame: false, total: deck.pages.length });
+        const ex = extractText(svg);
+        const png = path.join(outDir, 'slide-' + String(i + 1).padStart(2, '0') + '.png');
+        await renderPng({ svg: ex.bgSvg, outPath: png, width: 1920, height: 1080, scale: 1 });
+        const spec = p.chart ? chartNativeSpec(p) : null;
+        pages.push({ bgPng: png, blocks: ex.blocks, charts: spec ? [spec] : [] });
+      }
+      const pptx = path.join(outDir, slug + '-图表版.pptx');
+      const built = await buildPptx({ pages, outPath: pptx, scriptPath: path.join(PKG_ROOT, 'scripts', 'make-pptx.py') });
+      fs.writeFileSync(path.join(outDir, '说明.md'), chartPlanMarkdown(deck) + '\n\n- 图表在 pptx 内是原生可编辑图表（数据可右键编辑），不是截图。\n' + '- 每页强调色只给一个点；其余系列用低饱和灰蓝。\n', 'utf8');
+      return JSON.stringify({ action: 'chart', op: 'deck', ok: !!built.ok, reason: built.reason, message: built.message, dir: rel(outDir), pptx: rel(pptx), bytes: built.bytes, pages: deck.pages.length, summary: deck.summary, files: fs.readdirSync(outDir) }, null, 2);
+    }
+
+    if (args.action === 'icon') {
+      const op = String(args.iconOp || args.op || 'catalog').toLowerCase();
+      const scene = args.scene || 'business';
+      if (op === 'catalog') {
+        return JSON.stringify({
+          action: 'icon', op: 'catalog', ok: true,
+          roles: ICON_ROLES, families: ICON_FAMILIES, scenes: ICON_SCENES, scales: ICON_SCALES,
+          geometry: ICON_GEOMETRY, semantics: Object.keys(ICON_SEMANTICS), themes: Object.keys(ICON_THEMES),
+          cache: iconCacheStats(cwd),
+        }, null, 2);
+      }
+      if (op === 'search') {
+        const res = await searchIcons({ cwd, query: args.query || args.prompt || '', limit: Math.max(1, Math.min(32, Number(args.limit) || 8)), scene, family: args.family, allowNetwork: args.allowNetwork !== false });
+        return JSON.stringify({ action: 'icon', op: 'search', ...res }, null, 2);
+      }
+      const basePages = Array.isArray(args.iconPages) && args.iconPages.length
+        ? args.iconPages
+        : [
+          { role: 'cover', title: args.title || args.prompt || '图标版式样张', body: args.subtitle || '图标只在需要时出现' },
+          { role: 'content', title: '四类对象，先解决有没有', body: '同一层信息用同一种容器', points: ['视频监控', '物联接入', '身份卡口', '移动终端'] },
+          { role: 'content', title: '一条链路怎么走完', body: '发起 → 研判 → 下发 → 处置 → 闭环', points: ['发起', '研判', '下发', '处置', '闭环'] },
+          { role: 'content', title: '关键数字，先看量级', body: '没有单位图例时，图标只做标记', metrics: [{ value: '1.24亿', label: '全年攻击与探测', detail: '全流量设备' }, { value: '98.6%', label: '边界拦截率', detail: '有效告警' }, { value: '42分钟', label: '平均处置时长', detail: '工单' }] },
+          { role: 'closing', title: '谢谢', body: '把判断说清楚，再谈做法' },
+        ];
+      const deck = planIconDeck({ pages: basePages, brief: args.prompt || '', scene, family: args.family, coreLabel: args.coreLabel });
+      if (op === 'plan') {
+        const dir = path.join(cwd, '.asset-studio', 'library', 'icons');
+        fs.mkdirSync(dir, { recursive: true });
+        const base = path.join(dir, 'icon-plan-' + Date.now());
+        fs.writeFileSync(base + '.json', JSON.stringify(deck, null, 2), 'utf8');
+        fs.writeFileSync(base + '.md', iconPlanMarkdown(deck), 'utf8');
+        return JSON.stringify({ action: 'icon', op: 'plan', ok: true, summary: deck.summary, plan: rel(base + '.json'), markdown: rel(base + '.md'), pages: deck.pages.map((p) => ({ page: p.page, layout: p.layout, claim: p.assertion, need: p.need, role: p.icon_role, icons: p.icons.map((i) => i.label) })) }, null, 2);
+      }
+      const attach = async (plan) => {
+        const color = (ICON_THEMES[scene] || ICON_THEMES.tech).acc;
+        const pack = await fetchIconPack({ cwd, items: plan.icons.map((i) => ({ id: i.id, label: i.label, query: i.query })), scene, family: plan.family, color, allowNetwork: args.allowNetwork !== false });
+        plan.icons = plan.icons.map((ic, i) => (pack.items[i] ? { ...ic, ...pack.items[i], label: ic.label, detail: ic.detail, box: ic.box } : ic));
+        plan.auditRender = auditIconRender(plan, scene);
+        return pack.errors;
+      };
+      if (op === 'preview') {
+        const p = deck.pages[Math.max(0, Math.min(deck.pages.length - 1, (Number(args.page) || 1) - 1))];
+        const errors = await attach(p);
+        const svg = renderIconPage(p, { theme: scene });
+        const dir = path.join(cwd, '.asset-studio', 'library', 'icons');
+        fs.mkdirSync(dir, { recursive: true });
+        const out = path.join(dir, 'icon-preview-' + p.page + '.png');
+        const png = await renderPng({ svg, outPath: out, width: 1920, height: 1080, scale: 1 });
+        return JSON.stringify({ action: 'icon', op: 'preview', ok: png.ok !== false, page: p.page, layout: p.layout, png: rel(out), errors }, null, 2);
+      }
+      const slug = String(args.title || args.prompt || 'icon-deck').replace(/[^\u4e00-\u9fa5a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 28) || 'icon-deck';
+      const outDir = path.join(cwd, '素材样张', '26-图标元素层', slug);
+      fs.mkdirSync(outDir, { recursive: true });
+      const pages = []; const errors = [];
+      for (const p of deck.pages) {
+        errors.push(...await attach(p));
+        const svg = renderIconPage(p, { theme: scene });
+        const ex = extractText(svg);
+        const png = path.join(outDir, 'slide-' + String(p.page).padStart(2, '0') + '.png');
+        await renderPng({ svg: ex.bgSvg, outPath: png, width: 1920, height: 1080, scale: 1 });
+        pages.push({ bgPng: png, blocks: ex.blocks });
+      }
+      const pptx = path.join(outDir, slug + '-图标版.pptx');
+      const built = await buildPptx({ pages, outPath: pptx, scriptPath: path.join(PKG_ROOT, 'scripts', 'make-pptx.py') });
+      fs.writeFileSync(path.join(outDir, '说明.md'), iconPlanMarkdown(deck), 'utf8');
+      return JSON.stringify({ action: 'icon', op: 'deck', ok: !!built.ok, dir: rel(outDir), pptx: rel(pptx), bytes: built.bytes, pages: deck.pages.length, summary: deck.summary, errors, files: fs.readdirSync(outDir) }, null, 2);
+    }
+
+
+    if (args.action === 'shape') {
+      const op = String(args.shapeOp || args.op || 'catalog').toLowerCase();
+      const scene = args.scene || 'report';
+      if (op === 'catalog') return JSON.stringify({ action: 'shape', op: 'catalog', ok: true, families: SHAPE_FAMILIES, recipes: SHAPE_RECIPES, effects: SHAPE_EFFECTS, ops: SHAPE_OPS, geometry: SHAPE_GEOMETRY, scoring: SHAPE_SCORING, local: localShapeCatalog(), sources: SHAPE_ICON_SOURCES, cache: readShapeCache(cwd) }, null, 2);
+      if (op === 'search') return JSON.stringify({ action: 'shape', op: 'search', ...(await searchShapes({ cwd, query: args.query || args.prompt || '', limit: Number(args.limit) || 12 })) }, null, 2);
+      const planDeck = () => planDeckShapes({ pages: Array.isArray(args.shapePages) ? args.shapePages : [], brief: args.prompt || args.title || '', scene, theme: args.theme, stakes: args.stakes || 'normal' });
+      const deck = planDeck();
+      if (op === 'plan') {
+        const dir = path.join(cwd, '.asset-studio', 'library', 'shapes');
+        fs.mkdirSync(dir, { recursive: true });
+        const base = path.join(dir, 'shape-plan-' + Date.now());
+        fs.writeFileSync(base + '.json', JSON.stringify(deck, null, 2), 'utf8');
+        fs.writeFileSync(base + '.md', shapePlanMarkdown(deck), 'utf8');
+        return JSON.stringify({ action: 'shape', op: 'plan', ok: true, summary: deck.summary, plan: rel(base + '.json'), markdown: rel(base + '.md'), pages: deck.pages.map((p) => ({ page: p.page, layout: p.layout, claim: p.assertion, role: p.shape_role })) }, null, 2);
+      }
+      if (op === 'preview') {
+        const p = deck.pages[Math.max(0, Math.min(deck.pages.length - 1, (Number(args.page) || 1) - 1))];
+        const svg = renderShapePage(p, { total: deck.pages.length, deck: true });
+        const dir = path.join(cwd, '.asset-studio', 'library', 'shapes');
+        fs.mkdirSync(dir, { recursive: true });
+        const out = path.join(dir, 'shape-preview-' + p.page + '.png');
+        const png = await renderPng({ svg, outPath: out, width: 1920, height: 1080, scale: 1 });
+        return JSON.stringify({ action: 'shape', op: 'preview', ok: png.ok !== false, page: p.page, layout: p.layout, png: rel(out) }, null, 2);
+      }
+      const slug = String(args.title || args.prompt || 'shape-deck').replace(/[^\u4e00-\u9fa5a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 28) || 'shape-deck';
+      const outDir = path.join(cwd, '素材样张', '28-形状元素层', slug);
+      fs.mkdirSync(outDir, { recursive: true });
+      const pages = [];
+      for (const p of deck.pages) {
+        const svg = renderShapePage(p, { total: deck.pages.length, deck: true });
+        const ex = extractText(svg);
+        const png = path.join(outDir, 'slide-' + String(p.page).padStart(2, '0') + '.png');
+        await renderPng({ svg: ex.bgSvg, outPath: png, width: 1920, height: 1080, scale: 1 });
+        pages.push({ bgPng: png, blocks: ex.blocks });
+      }
+      const pptx = path.join(outDir, slug + '-形状版.pptx');
+      const built = await buildPptx({ pages, outPath: pptx, scriptPath: path.join(PKG_ROOT, 'scripts', 'make-pptx.py') });
+      fs.writeFileSync(path.join(outDir, '说明.md'), shapePlanMarkdown(deck), 'utf8');
+      return JSON.stringify({ action: 'shape', op: 'deck', ok: !!built.ok, reason: built.reason, message: built.message, dir: rel(outDir), pptx: rel(pptx), bytes: built.bytes, pages: deck.pages.length, summary: deck.summary }, null, 2);
+    }
+
+    if (args.action === 'type') {
+      const op = String(args.typeOp || args.op || 'catalog').toLowerCase();
+      const scene = args.scene || 'business';
+      if (op === 'catalog') return JSON.stringify({ action: 'type', op: 'catalog', ok: true, geometry: TYPE_GEOMETRY, fonts: TYPE_FONTS, scenes: TYPE_SCENES, roles: TYPE_ROLES, methods: TYPE_METHODS, scales: TYPE_SCALES, themes: TYPE_THEMES, pageRoles: TYPE_PAGE_ROLES, checks: TYPE_CHECKS }, null, 2);
+      if (op === 'search') return JSON.stringify({ action: 'type', op: 'search', ...searchTypeRecipes(args.query || args.prompt || '', Number(args.limit) || 6) }, null, 2);
+      const deck = planDeckTypes({ pages: Array.isArray(args.typePages) ? args.typePages : [], brief: args.prompt || '', title: args.title || '', scene, theme: args.typeTheme, tone: args.tone });
+      if (op === 'plan') {
+        const dir = path.join(cwd, '.asset-studio', 'library', 'typography');
+        fs.mkdirSync(dir, { recursive: true });
+        const base = path.join(dir, 'type-plan-' + Date.now());
+        fs.writeFileSync(base + '.json', JSON.stringify(deck, null, 2), 'utf8');
+        fs.writeFileSync(base + '.md', typePlanMarkdown(deck), 'utf8');
+        return JSON.stringify({ action: 'type', op: 'plan', ok: true, summary: deck.summary, plan: rel(base + '.json'), markdown: rel(base + '.md'), pages: deck.pages.map((p) => ({ page: p.page, role: p.page_role, layout: p.layout, title: p.title, headline: p.headline })) }, null, 2);
+      }
+      if (op === 'audit') return JSON.stringify({ action: 'type', op: 'audit', ok: deck.summary.errors === 0, summary: deck.summary, pages: deck.pages.map((p) => ({ page: p.page, score: p.score, errors: p.audit.errors, warnings: p.audit.warnings })) }, null, 2);
+      if (op === 'preview') {
+        const p = deck.pages[0];
+        const svg = renderTypePage(p, { deck: true, total: deck.pages.length });
+        const dir = path.join(cwd, '.asset-studio', 'library', 'typography');
+        fs.mkdirSync(dir, { recursive: true });
+        const out = path.join(dir, 'type-preview.png');
+        const png = await renderPng({ svg, outPath: out, width: 1920, height: 1080, scale: 1 });
+        return JSON.stringify({ action: 'type', op: 'preview', ok: png.ok !== false, page: 1, role: p.page_role, layout: p.layout, png: rel(out) }, null, 2);
+      }
+      const slug = String(args.title || args.prompt || 'type-deck').replace(/[^\u4e00-\u9fa5a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 28) || 'type-deck';
+      const outDir = path.join(cwd, '素材样张', '29-文字元素层', slug);
+      fs.mkdirSync(outDir, { recursive: true });
+      const pages = [];
+      for (const p of deck.pages) {
+        const svg = renderTypePage(p, { deck: true, total: deck.pages.length });
+        const ex = extractText(svg);
+        const png = path.join(outDir, 'slide-' + String(p.page).padStart(2, '0') + '.png');
+        await renderPng({ svg: ex.bgSvg, outPath: png, width: 1920, height: 1080, scale: 1 });
+        pages.push({ bgPng: png, blocks: ex.blocks });
+      }
+      const pptx = path.join(outDir, slug + '-文字版.pptx');
+      const built = await buildPptx({ pages, outPath: pptx, scriptPath: path.join(PKG_ROOT, 'scripts', 'make-pptx.py') });
+      fs.writeFileSync(path.join(outDir, '说明.md'), typePlanMarkdown(deck), 'utf8');
+      return JSON.stringify({ action: 'type', op: 'deck', ok: !!built.ok, reason: built.reason, message: built.message, dir: rel(outDir), pptx: rel(pptx), bytes: built.bytes, pages: deck.pages.length, summary: deck.summary }, null, 2);
+    }
+
+    if (args.action === 'image') {
+      const op = String(args.imageOp || args.op || 'plan').toLowerCase();
+      if (op === 'pool') return JSON.stringify({ action: 'image', op: 'pool', ok: true, ...(await imagePoolStats(cwd)) }, null, 2);
+      if (op === 'search') {
+        const brief = args.imageBrief || { assertion: args.prompt || args.title || '配图', query_plan: [args.query || args.prompt || 'city'] };
+        return JSON.stringify({ action: 'image', op: 'search', ...(await searchImageBrief({ cwd, brief, kit: args.kit || 'flow', want: Number(args.want) || 4, allowNetwork: args.allowNetwork !== false })) }, null, 2);
+      }
+      const deck = planDeckImages({ pages: Array.isArray(args.outlinePages) ? args.outlinePages : (Array.isArray(args.pages) ? args.pages : []), brief: args.prompt || args.title || '', scene: args.scene || 'report' });
+      if (op === 'plan') {
+        const dir = path.join(cwd, '.asset-studio', 'library', 'image');
+        fs.mkdirSync(dir, { recursive: true });
+        const base = path.join(dir, 'image-plan-' + Date.now());
+        fs.writeFileSync(base + '.json', JSON.stringify(deck, null, 2), 'utf8');
+        fs.writeFileSync(base + '.md', planMarkdown(deck), 'utf8');
+        return JSON.stringify({ action: 'image', op: 'plan', ok: true, summary: deck.summary, plan: rel(base + '.json'), markdown: rel(base + '.md'), pages: (deck.images || []).map((p) => ({ page: p.page, role: p.page_role, need: p.need_image, visualRole: p.visual_role, layout: (p.layout_candidates || [])[0], query: p.query_plan ? [p.query_plan.en && p.query_plan.en[0], p.query_plan.zh && p.query_plan.zh[0]].filter(Boolean) : [] })) }, null, 2);
+      }
+      const photo = args.photo;
+      if (!photo) return JSON.stringify({ action: 'image', op: 'preview', ok: false, reason: 'need-photo', hint: '预览需要 photo=本地路径或 URL；计划与检索不需要。' }, null, 2);
+      const brief = args.imageBrief || (deck.images && deck.images[0]) || {};
+      const layout = ['full', 'band'].includes(args.imageLayout) ? args.imageLayout : 'split';
+      const href = /^https?:/i.test(photo) ? photo : await toDataUri(path.resolve(cwd, photo));
+      const pageArgs = { title: brief.title || brief.assertion || args.title || '', subtitle: brief.subtitle || '', href, credit: args.credit || '', items: brief.items || [] };
+      const svg = layout === 'full' ? fullPhotoPage(pageArgs) : layout === 'band' ? bandPhotoPage(pageArgs) : splitPhotoPage(pageArgs);
+      const dir = path.join(cwd, '.asset-studio', 'library', 'image');
+      fs.mkdirSync(dir, { recursive: true });
+      const out = path.join(dir, 'image-preview-' + layout + '.png');
+      const png = await renderPng({ svg, outPath: out, width: 1920, height: 1080, scale: 1 });
+      return JSON.stringify({ action: 'image', op: 'preview', ok: png.ok !== false, layout, png: rel(out) }, null, 2);
+    }
 
     if (args.action === 'diagram') {
       // 图表连接层：DSL → 本地布局/预览 → draw.io 可编辑源 + XMind 可编辑脑图 → 插回 PPT。

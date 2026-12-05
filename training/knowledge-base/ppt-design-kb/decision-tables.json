@@ -1,0 +1,2651 @@
+{
+ "version": "4.3",
+ "updated": "2026-12-04",
+ "runtime": "DeepSeek Harness",
+ "kb_import_category_root": "PPT设计",
+ "usage": "渲染器启动时一次性读取；模型不得凭记忆复述其中的 HEX / pt / in 数值；与 rules/*.md 版本号必须一致",
+ "capability_levels": {
+  "auto": "可稳定生成且不劣于手工，允许进入渲染队列，必须有自动审计规则",
+  "semi": "可生成，但必须写 precondition 与 verify；前置不满足则标为待人工确认",
+  "false": "硬做全自动比手工更差，禁止进入渲染队列，只输出人工清单与占位规格"
+ },
+ "frame": {
+  "default": {
+   "w": 13.333,
+   "h": 7.5,
+   "unit": "in",
+   "aspect": "16:9"
+  },
+  "alternatives": {
+   "4:3": {
+    "w": 10,
+    "h": 7.5
+   },
+   "ultrawide": {
+    "aspect": "21:9",
+    "note": "发布会，需 S0 声明"
+   }
+  },
+  "safe_area": {
+   "x0": 0.8,
+   "x1": 12.53,
+   "y0": 1.25,
+   "y1": 6.6
+  },
+  "grid": {
+   "columns": 12,
+   "columns_alt": 6,
+   "gutter_in": 0.3,
+   "margin_in": 0.8,
+   "module_gap_in": [
+    0.3,
+    0.5
+   ],
+   "group_gap_in": 0.2
+  },
+  "bottom_whitespace_min_in": 0.3,
+  "source_line": {
+   "y_in": 6.42,
+   "pt": 12,
+   "color": "#A6A6A6",
+   "align": "right"
+  }
+ },
+ "type_scale": {
+  "unit": "pt",
+  "cover_title": [
+   44,
+   56
+  ],
+  "page_title": [
+   32,
+   40
+  ],
+  "subtitle": [
+   24,
+   28
+  ],
+  "body": [
+   18,
+   22
+  ],
+  "footnote": [
+   14,
+   16
+  ],
+  "chart_label_min": 10.5,
+  "kpi_number": [
+   40,
+   56
+  ],
+  "body_min_meeting": 18,
+  "body_min_auditorium": 24,
+  "title_body_ratio_min": 2,
+  "line_spacing": [
+   1.2,
+   1.4
+  ],
+  "line_spacing_longtext": 1.5,
+  "title_line_spacing": 1.2,
+  "paragraph_space_pt": 6,
+  "title_tracking_pct": [
+   -10,
+   -5
+  ],
+  "font_family_max": 2,
+  "font_families": {
+   "business": {
+    "cn": "微软雅黑",
+    "en": "Arial",
+    "weights": [
+     "Bold",
+     "Regular"
+    ],
+    "license": "系统自带"
+   },
+   "tech": {
+    "cn": "思源黑体",
+    "en": "Roboto",
+    "weights": [
+     "Heavy",
+     "Regular"
+    ],
+    "license": "开源可商用"
+   },
+   "academic": {
+    "cn": "微软雅黑",
+    "en": "Arial",
+    "weights": [
+     "Bold",
+     "Regular"
+    ],
+    "license": "系统自带"
+   },
+   "chinese": {
+    "cn_title": "思源宋体",
+    "cn_body": "微软雅黑",
+    "weights": [
+     "Bold",
+     "Regular"
+    ],
+    "license": "开源可商用+系统自带"
+   },
+   "humanities": {
+    "cn_title": "思源宋体",
+    "cn_body": "微软雅黑",
+    "weights": [
+     "Bold",
+     "Regular"
+    ],
+    "license": "开源可商用+系统自带"
+   },
+   "playful": {
+    "cn": "阿里巴巴普惠体",
+    "en": "Montserrat",
+    "weights": [
+     "Bold",
+     "Regular"
+    ],
+    "license": "免费商用"
+   }
+  }
+ },
+ "color_roles": {
+  "ratio": {
+   "dominant": 60,
+   "secondary": 30,
+   "accent": 10,
+   "tolerance_pct": 10
+  },
+  "accent_max_pct": 10,
+  "accent_fail_pct": 15,
+  "max_colors": 5,
+  "primary_count": 1,
+  "secondary_max": 2,
+  "accent_count": 1,
+  "saturation_pct": {
+   "background": [
+    10,
+    30
+   ],
+   "body_block": [
+    40,
+    70
+   ],
+   "emphasis": [
+    80,
+    100
+   ]
+  },
+  "contrast": {
+   "body_min": 4.5,
+   "large_text_min": 3,
+   "graphics_min": 3,
+   "aaa_body": 7,
+   "aaa_large": 4.5,
+   "large_text_pt": 18,
+   "large_bold_pt": 14
+  },
+  "saturation_note": "投影环境把 4.5:1 当下限而非目标；不得只靠颜色传达信息",
+  "financial_convention": "红涨绿跌（中国习惯）；必须同时带数字与文字标签"
+ },
+ "color_palettes": {
+  "PAL-01": {
+   "name": "商务深蓝",
+   "scene": [
+    "SCN-01",
+    "SCN-02",
+    "SCN-03",
+    "SCN-05",
+    "SCN-09"
+   ],
+   "style": "STY-01",
+   "base": "light",
+   "bg": "#FFFFFF",
+   "surface": "#F5F7FA",
+   "primary": "#0A2E5C",
+   "secondary": "#4A6FA5",
+   "accent": "#E8752C",
+   "text": "#333333",
+   "muted": "#767676",
+   "positive": "#C0392B",
+   "negative": "#1E7A46"
+  },
+  "PAL-02": {
+   "name": "科技暗夜",
+   "scene": [
+    "SCN-04",
+    "SCN-08",
+    "SCN-10"
+   ],
+   "style": "STY-02",
+   "base": "dark",
+   "bg": "#0B1B33",
+   "surface": "#142A47",
+   "primary": "#22D3EE",
+   "secondary": "#6C8FC7",
+   "accent": "#FF7A45",
+   "text": "#E8EDF5",
+   "muted": "#A9BBD1",
+   "positive": "#E5484D",
+   "negative": "#2E9E6B"
+  },
+  "PAL-03": {
+   "name": "学术灰蓝",
+   "scene": [
+    "SCN-06"
+   ],
+   "style": "STY-03",
+   "base": "light",
+   "bg": "#FFFFFF",
+   "surface": "#F7F9FB",
+   "primary": "#1F3864",
+   "secondary": "#0070C0",
+   "accent": "#C0392B",
+   "text": "#262626",
+   "muted": "#A6A6A6",
+   "positive": "#1F3864",
+   "negative": "#767676"
+  },
+  "PAL-04": {
+   "name": "中国风",
+   "scene": [
+    "SCN-07",
+    "SCN-08",
+    "SCN-09"
+   ],
+   "style": "STY-04",
+   "base": "light",
+   "bg": "#F5F0E6",
+   "surface": "#EBE1CE",
+   "primary": "#8C2F2B",
+   "secondary": "#2E4A5A",
+   "accent": "#B8893B",
+   "text": "#2B2622",
+   "muted": "#8A8073"
+  },
+  "PAL-05": {
+   "name": "人文米色",
+   "scene": [
+    "SCN-08",
+    "SCN-10"
+   ],
+   "style": "STY-05",
+   "base": "light",
+   "bg": "#F7F4EE",
+   "surface": "#EDE7DC",
+   "primary": "#3B3A36",
+   "secondary": "#8A7F6D",
+   "accent": "#A8563E",
+   "text": "#2E2C29",
+   "muted": "#8C877E"
+  },
+  "PAL-06": {
+   "name": "活泼撞色",
+   "scene": [
+    "SCN-07"
+   ],
+   "style": "STY-06",
+   "base": "light",
+   "bg": "#FFF9EF",
+   "surface": "#FFEFD6",
+   "primary": "#F27A3D",
+   "secondary": "#2FA8A0",
+   "accent": "#F2C14E",
+   "text": "#3A3226",
+   "muted": "#8B8172"
+  },
+  "PAL-07": {
+   "name": "数据驾驶舱",
+   "scene": [
+    "SCN-01",
+    "SCN-02",
+    "SCN-03"
+   ],
+   "style": "STY-07",
+   "base": "dark",
+   "bg": "#101820",
+   "surface": "#1B2733",
+   "primary": "#4CC9F0",
+   "secondary": "#7A8CA0",
+   "accent": "#FFB703",
+   "text": "#E6EDF3",
+   "muted": "#9FB0C0",
+   "positive": "#E5484D",
+   "negative": "#2E9E6B"
+  },
+  "PAL-08": {
+   "name": "金融A股",
+   "scene": [
+    "SCN-01"
+   ],
+   "style": "STY-07",
+   "base": "light",
+   "bg": "#FFFFFF",
+   "surface": "#F4F6F8",
+   "primary": "#1B3A6B",
+   "secondary": "#5B7DB1",
+   "accent": "#D64545",
+   "text": "#2B2B2B",
+   "muted": "#7A7A7A",
+   "positive": "#D93025",
+   "negative": "#1E8E5A",
+   "note": "positive=涨用红，negative=跌用绿，必须配文字标签"
+  }
+ },
+ "scene_presets": {
+  "SCN-01": {
+   "name": "工作汇报/经营分析",
+   "pages": [
+    10,
+    20
+   ],
+   "base": "light",
+   "palette": "PAL-01",
+   "style": "STY-01",
+   "chart_density": "high",
+   "image_density": "low",
+   "motion": "low",
+   "layouts": [
+    "LAY-06",
+    "LAY-04",
+    "LAY-07",
+    "LAY-10"
+   ],
+   "forbidden": [
+    "发布会式大图少字",
+    "花哨模板",
+    "流水账"
+   ]
+  },
+  "SCN-02": {
+   "name": "内部周会/进展",
+   "pages": [
+    10,
+    15
+   ],
+   "base": "light",
+   "palette": "PAL-01",
+   "style": "STY-01",
+   "chart_density": "medium",
+   "image_density": "low",
+   "motion": "none",
+   "layouts": [
+    "LAY-05",
+    "LAY-10"
+   ],
+   "forbidden": [
+    "每次换模板",
+    "深色磨砂",
+    "动画"
+   ]
+  },
+  "SCN-03": {
+   "name": "融资路演/BP",
+   "pages": [
+    10,
+    15
+   ],
+   "base": "light",
+   "palette": "PAL-01",
+   "style": "STY-01",
+   "chart_density": "high",
+   "image_density": "high",
+   "motion": "medium",
+   "layouts": [
+    "LAY-06",
+    "LAY-07",
+    "LAY-08"
+   ],
+   "forbidden": [
+    "无来源市场数字",
+    "信息过载",
+    "炫技"
+   ]
+  },
+  "SCN-04": {
+   "name": "产品发布/发布会",
+   "pages": [
+    20,
+    40
+   ],
+   "base": "dark",
+   "palette": "PAL-02",
+   "style": "STY-02",
+   "chart_density": "low",
+   "image_density": "very_high",
+   "motion": "high",
+   "layouts": [
+    "LAY-01",
+    "LAY-02",
+    "LAY-14"
+   ],
+   "forbidden": [
+    "密集文字",
+    "通用图库图",
+    "低价模板感"
+   ]
+  },
+  "SCN-05": {
+   "name": "客户方案/提案",
+   "pages": [
+    12,
+    20
+   ],
+   "base": "light",
+   "palette": "PAL-01",
+   "style": "STY-01",
+   "chart_density": "medium",
+   "image_density": "medium",
+   "motion": "low",
+   "layouts": [
+    "LAY-08",
+    "LAY-10",
+    "LAY-12"
+   ],
+   "forbidden": [
+    "先讲自家能力",
+    "过度创意"
+   ]
+  },
+  "SCN-06": {
+   "name": "学术答辩/组会",
+   "pages": [
+    15,
+    25
+   ],
+   "group_meeting_pages": [
+    25,
+    36
+   ],
+   "base": "light",
+   "palette": "PAL-03",
+   "style": "STY-03",
+   "chart_density": "high",
+   "image_density": "low",
+   "motion": "none",
+   "layouts": [
+    "LAY-11",
+    "LAY-04",
+    "LAY-12",
+    "LAY-13"
+   ],
+   "forbidden": [
+    "3D",
+    "发光",
+    "彩虹",
+    "图表截图",
+    "俏皮标题",
+    "无来源行"
+   ]
+  },
+  "SCN-07": {
+   "name": "教学课件/培训",
+   "pages": [
+    20,
+    30
+   ],
+   "base": "light",
+   "palette": "PAL-06",
+   "style": "STY-06",
+   "chart_density": "medium",
+   "image_density": "medium",
+   "motion": "medium",
+   "layouts": [
+    "LAY-03",
+    "LAY-04",
+    "LAY-10"
+   ],
+   "forbidden": [
+    "一页多概念",
+    "小字",
+    "花哨到分散注意"
+   ]
+  },
+  "SCN-08": {
+   "name": "企业介绍/品牌宣讲",
+   "pages": [
+    15,
+    25
+   ],
+   "base": "brand_vi",
+   "palette": "PAL-05",
+   "style": "STY-05",
+   "chart_density": "low",
+   "image_density": "high",
+   "motion": "medium_low",
+   "layouts": [
+    "LAY-01",
+    "LAY-14"
+   ],
+   "forbidden": [
+    "通用商务图",
+    "与VI冲突配色"
+   ]
+  },
+  "SCN-09": {
+   "name": "招商推介/政府汇报",
+   "pages": [
+    15,
+    30
+   ],
+   "base": "light",
+   "palette": "PAL-01",
+   "style": "STY-01",
+   "chart_density": "medium",
+   "image_density": "high",
+   "motion": "low",
+   "layouts": [
+    "LAY-01",
+    "LAY-06"
+   ],
+   "forbidden": [
+    "卡通元素",
+    "通用图库",
+    "失真数据"
+   ]
+  },
+  "SCN-10": {
+   "name": "演讲/Keynote",
+   "pages": [
+    12,
+    20
+   ],
+   "base": "dark",
+   "palette": "PAL-02",
+   "style": "STY-02",
+   "chart_density": "low",
+   "image_density": "high",
+   "motion": "medium",
+   "layouts": [
+    "LAY-01",
+    "LAY-02"
+   ],
+   "forbidden": [
+    "大段正文",
+    "复杂图表",
+    "逐字念稿"
+   ]
+  }
+ },
+ "style_presets": {
+  "STY-01": {
+   "name": "商务极简",
+   "palette": "PAL-01",
+   "crd": 1,
+   "whitespace_min_pct": 35,
+   "decoration": "none",
+   "corner_px": 8,
+   "icon": "linear"
+  },
+  "STY-02": {
+   "name": "科技暗色",
+   "palette": "PAL-02",
+   "crd": 2,
+   "gradient_stops": 2,
+   "texture_opacity_max_pct": 10,
+   "effects": [
+    "soft-glow-line",
+    "light-sweep"
+   ]
+  },
+  "STY-03": {
+   "name": "学术严谨",
+   "palette": "PAL-03",
+   "crd": 0,
+   "curves_max": 3,
+   "formula": "Office Math",
+   "reference_deck": "align_exactly"
+  },
+  "STY-04": {
+   "name": "中国风",
+   "palette": "PAL-04",
+   "crd": 1,
+   "whitespace_min_pct": 40,
+   "texture_opacity_max_pct": 8,
+   "vertical_text": "cover_and_section_only"
+  },
+  "STY-05": {
+   "name": "人文杂志",
+   "palette": "PAL-05",
+   "crd": 2,
+   "grid_columns": 6,
+   "image_filter": "monochrome_or_duotone",
+   "text_max_chars_per_page": 30
+  },
+  "STY-06": {
+   "name": "活泼可爱",
+   "palette": "PAL-06",
+   "crd": 2,
+   "corner_min_px": 16,
+   "icon": "filled_illustration",
+   "accent_max": 2
+  },
+  "STY-07": {
+   "name": "数据驾驶舱",
+   "palette": "PAL-07",
+   "crd": 1,
+   "kpi_max_per_page": 6,
+   "charts_max_per_page": 6,
+   "grid_columns": 12
+  },
+  "STY-08": {
+   "name": "高端海报式",
+   "palette": "PAL-02",
+   "crd": 2,
+   "max_pages_per_deck": 4,
+   "mask_opacity_pct": [
+    30,
+    60
+   ]
+  }
+ },
+ "creativity_dials": {
+  "CRD-0": {
+   "decoration_max": 0,
+   "accent_count": 1,
+   "allowed": [
+    "纯文字层级",
+    "单色",
+    "细线",
+    "原生图表"
+   ]
+  },
+  "CRD-1": {
+   "decoration_max_types_per_page": 2,
+   "accent_area_max_pct": 10,
+   "allowed": [
+    "两档渐变",
+    "圆角",
+    "图标",
+    "蒙版",
+    "KPI卡"
+   ]
+  },
+  "CRD-2": {
+   "animation_max_per_page": 3,
+   "allowed": [
+    "光扫",
+    "路径动画",
+    "不等分分屏",
+    "双色调",
+    "大字错位"
+   ]
+  },
+  "CRD-3": {
+   "scope": "仅封面/章节/金句页",
+   "requires": "先查 capability_matrix",
+   "allowed": [
+    "文字云",
+    "图片填充字",
+    "镂空字"
+   ]
+  }
+ },
+ "layout_budget": {
+  "unit": "in",
+  "LAY-01": {
+   "name": "全图式封面",
+   "mask_pct": [
+    30,
+    60
+   ],
+   "title": {
+    "x": 0.8,
+    "y": 2.6,
+    "w": 8,
+    "h": 1.6
+   }
+  },
+  "LAY-02": {
+   "name": "极简收尾/分屏封面",
+   "title_y": 2.8,
+   "subtitle_y": 4.2
+  },
+  "LAY-03": {
+   "name": "目录/章节列表",
+   "x": 1.2,
+   "y": 1.5,
+   "w": 10.5,
+   "rows": [
+    3,
+    4
+   ]
+  },
+  "LAY-04": {
+   "name": "图左文右",
+   "image": {
+    "x": 0.8,
+    "y": 1.35,
+    "w": 5.7,
+    "h": 4.3
+   },
+   "text": {
+    "x": 6.75,
+    "y": 1.35,
+    "w": 5.78
+   }
+  },
+  "LAY-05": {
+   "name": "三栏并列",
+   "y": 1.4,
+   "h": 3.6,
+   "col_w": 3.7,
+   "gap": 0.3,
+   "conclusion_y": 5.4
+  },
+  "LAY-06": {
+   "name": "KPI三连",
+   "y": 1.6,
+   "h": 2.2,
+   "takeaway_y": 4.3
+  },
+  "LAY-07": {
+   "name": "图表为主+结论条",
+   "chart": {
+    "x": 0.8,
+    "y": 2,
+    "w": 8.2,
+    "h": 4.2
+   },
+   "takeaway": {
+    "x": 9.3,
+    "y": 2,
+    "w": 3.2,
+    "h": 1.2
+   }
+  },
+  "LAY-08": {
+   "name": "对比双栏",
+   "left": {
+    "x": 0.8,
+    "w": 5.6
+   },
+   "right": {
+    "x": 6.93,
+    "w": 5.6
+   },
+   "y": 1.4,
+   "h": 4.6
+  },
+  "LAY-10": {
+   "name": "时间轴/流程",
+   "steps": [
+    3,
+    6
+   ],
+   "y": 3,
+   "conclusion_y": 5.6
+  },
+  "LAY-11": {
+   "name": "公式左图右",
+   "formula_w": 6.3,
+   "chart": {
+    "x": 7.13,
+    "y": 1.25,
+    "w": 5.4,
+    "h": 3.95
+   }
+  },
+  "LAY-12": {
+   "name": "表左图右",
+   "table_w": 6.2,
+   "chart": {
+    "x": 7.33,
+    "w": 5.2
+   }
+  },
+  "LAY-13": {
+   "name": "全宽图+要点",
+   "image_y": 1.35,
+   "image_h_max": 2.6,
+   "bullets_y": 4.3
+  },
+  "LAY-14": {
+   "name": "分屏式",
+   "ratios": [
+    "1:1",
+    "8:5",
+    "5:8",
+    "2:1"
+   ],
+   "no_stretch": true
+  },
+  "LAY-15": {
+   "name": "场景还原式",
+   "capability_level": "false",
+   "manual_spec_items": 6
+  },
+  "rule": "相邻两页 layout_id 不得相同；同信息容量可互换 LAY-04<->LAY-07、LAY-05<->LAY-08"
+ },
+ "chart_selector": [
+  {
+   "goal": "比较数值",
+   "data": "分类",
+   "primary": "柱状图",
+   "secondary": "条形图",
+   "forbidden": [
+    "饼图"
+   ]
+  },
+  {
+   "goal": "显示排名",
+   "data": "分类",
+   "primary": "水平条形图(降序)",
+   "secondary": "棒棒糖图",
+   "forbidden": [
+    "未排序柱图"
+   ]
+  },
+  {
+   "goal": "显示趋势",
+   "data": "时间序列",
+   "primary": "折线图",
+   "secondary": "面积图",
+   "forbidden": [
+    "饼图"
+   ]
+  },
+  {
+   "goal": "显示累计",
+   "data": "时间序列",
+   "primary": "堆叠面积图",
+   "secondary": "堆叠柱图",
+   "forbidden": [
+    "双Y轴"
+   ]
+  },
+  {
+   "goal": "显示构成",
+   "data": "部分-整体",
+   "primary": "堆叠柱图",
+   "secondary": "饼图/环形图(≤5类)",
+   "forbidden": [
+    "饼图>5类",
+    "3D饼图"
+   ]
+  },
+  {
+   "goal": "显示相关性",
+   "data": "两个数值",
+   "primary": "散点图",
+   "secondary": "气泡图",
+   "forbidden": [
+    "折线图"
+   ]
+  },
+  {
+   "goal": "显示分布",
+   "data": "数值",
+   "primary": "直方图",
+   "secondary": "箱线图",
+   "forbidden": [
+    "折线图"
+   ]
+  },
+  {
+   "goal": "显示流程",
+   "data": "顺序",
+   "primary": "漏斗图/流程图",
+   "secondary": "桑基图",
+   "forbidden": [
+    "饼图"
+   ]
+  },
+  {
+   "goal": "显示层级",
+   "data": "嵌套",
+   "primary": "树状图",
+   "secondary": "旭日图",
+   "forbidden": [
+    "多系列折线"
+   ]
+  },
+  {
+   "goal": "显示模式",
+   "data": "矩阵",
+   "primary": "热力图",
+   "secondary": "分组柱图",
+   "forbidden": [
+    "彩虹色映射"
+   ]
+  },
+  {
+   "goal": "进度与目标",
+   "data": "数值+基准",
+   "primary": "子弹图",
+   "secondary": "KPI卡+柱图",
+   "capability": "semi"
+  },
+  {
+   "goal": "瀑布拆解",
+   "data": "变化构成",
+   "primary": "瀑布图",
+   "secondary": "堆叠柱图",
+   "capability": "semi"
+  }
+ ],
+ "chart_rules": {
+  "takeaway_required": true,
+  "takeaway_max_chars": 25,
+  "takeaway_numbers_min": 1,
+  "series_max": 3,
+  "curves_max": 5,
+  "curves_max_academic": 3,
+  "pie_categories_max": 5,
+  "top_n_categories": 7,
+  "gridlines_max": 1,
+  "legend_box": false,
+  "direct_labels": true,
+  "source_line_required": true,
+  "decimal_places_max": 1,
+  "chart_area_min_pct": 60,
+  "color_order": [
+   "primary",
+   "muted_gray",
+   "accent_for_single_highlight"
+  ],
+  "forbidden": [
+   "3D",
+   "双Y轴",
+   "未标注的Y轴截断",
+   "彩虹色",
+   "意大利面图",
+   "无单位",
+   "无来源",
+   "图例框遮挡"
+  ]
+ },
+ "animation_rules": {
+  "max_per_page": 3,
+  "duration_s": [
+   0.3,
+   0.5
+  ],
+  "whitelist": [
+   "淡入",
+   "擦除",
+   "放大强调",
+   "路径移动",
+   "光扫"
+  ],
+  "blacklist": [
+   "飞入",
+   "旋转",
+   "弹跳",
+   "逐字",
+   "随机效果"
+  ],
+  "light_sweep": {
+   "width_max_in": 0.1,
+   "opacity_max_pct": 40,
+   "repeat": 1,
+   "capability": "auto"
+  },
+  "morph": {
+   "capability": "semi",
+   "precondition": "前后页对象同名(区分大小写与空格)且同类型；切换加在后一页；EffectOptions=Objects",
+   "verify": "目标软件预览确认对象级移动而非整页淡出"
+  },
+  "academic_motion": "none"
+ },
+ "capability_matrix": {
+  "auto": [
+   "场景/结构判定",
+   "页序与页型",
+   "行动标题改写",
+   "字号阶梯",
+   "栅格与对齐",
+   "柱图/条形图/折线图(原生形状)",
+   "结论条Takeaway",
+   "色板与对比度计算",
+   "60-30-10面积校验",
+   "纯色/两档渐变/网格点阵纹理/蒙版",
+   "分屏与常规版式",
+   "光扫/路径动画/数字滚动/文件夹推动",
+   "DesignSpec/Plan/PageSpec/AuditReport四类JSON",
+   "反模式扫描"
+  ],
+  "semi": {
+   "CAP-S01": {
+    "name": "布尔运算",
+    "precondition": "SVG用clipPath等价；pptx必须预生成custGeom路径",
+    "verify": "点选可选中、可改填充、非PNG"
+   },
+   "CAP-S02": {
+    "name": "图片填充字",
+    "precondition": "底图主体简单+字重Bold/Heavy+≥44pt+每册≤1处",
+    "verify": "逐字检查笔画完整与4.5:1对比度"
+   },
+   "CAP-S03": {
+    "name": "平滑切换Morph",
+    "precondition": "前后页对象同名同类型+切换加在后页+EffectOptions=Objects",
+    "verify": "预览确认对象级移动"
+   },
+   "CAP-S04": {
+    "name": "形状填充数据",
+    "precondition": "数值→几何映射公式+原生可编辑形状+数值标注",
+    "verify": "抽查3个形状几何量与数值一致"
+   },
+   "CAP-S05": {
+    "name": "自由曲线/Office Math公式域",
+    "precondition": "渲染器支持freeform与OMML+后处理注入",
+    "verify": "公式可在PowerPoint点进去编辑"
+   },
+   "CAP-S06": {
+    "name": "渐变/图案填充/双箭头",
+    "precondition": "pptxgenjs后处理替换solidFill并追加headEnd/tailEnd",
+    "verify": "validate_strict通过且不弹修复"
+   },
+   "CAP-S07": {
+    "name": "双色调滤镜/磨砂玻璃",
+    "precondition": "原图+统一滤镜参数+文字区蒙版",
+    "verify": "对比度≥4.5:1且全册参数一致"
+   },
+   "CAP-S08": {
+    "name": "字体嵌入/换机一致性",
+    "precondition": "目标电脑字体清单已知",
+    "verify": "目标软件打开检查替换/换行/溢出"
+   },
+   "CAP-S09": {
+    "name": "文字云/图标云",
+    "precondition": "词来自本页关键词+生成后转可编辑文本",
+    "verify": "随机点选3个词为文本框"
+   },
+   "CAP-S10": {
+    "name": "图片填充数据顶点",
+    "precondition": "点≤10且每点有语义+保留可编辑数据点",
+    "verify": "点选确认为形状+标注而非整图"
+   }
+  },
+  "false": {
+   "CAP-F01": {
+    "name": "场景还原式选图",
+    "manual_spec_items": [
+     "主体位置",
+     "留白区坐标",
+     "透视/光线方向",
+     "色调",
+     "分辨率",
+     "授权要求"
+    ]
+   },
+   "CAP-F02": {
+    "name": "笔画拆分(字体转轮廓)",
+    "manual_spec_items": [
+     "字体名称与授权",
+     "字重",
+     "字符列表",
+     "笔画顺序",
+     "动画时长"
+    ]
+   },
+   "CAP-F03": {
+    "name": "3D模型",
+    "manual_spec_items": [
+     "模型格式",
+     "视角",
+     "尺寸",
+     "材质",
+     "光照",
+     "占位坐标"
+    ]
+   },
+   "CAP-F04": {
+    "name": "真实品牌/人物/产品素材生成",
+    "manual_spec_items": [
+     "原件清单",
+     "授权说明"
+    ]
+   },
+   "CAP-F05": {
+    "name": "现场设备色彩校准",
+    "manual_spec_items": [
+     "对比度",
+     "色偏",
+     "字号",
+     "试投记录"
+    ]
+   },
+   "CAP-F06": {
+    "name": "观众情绪/现场反应判断",
+    "manual_spec_items": []
+   }
+  },
+  "v3_baseline_verbatim": "能自动：场景/结构判定、页序、字号阶梯、栅格对齐、柱图与结论条、光扫、路径动画。半自动：布尔运算（SVG 用 clipPath 等价，pptx 需预生成路径）、图片填充字、平滑切换（依赖同名形状）、形状填充数据。仍需手动：场景还原式选图、笔画拆分（字体转轮廓）、3D 模型。硬做全自动只会比手工更差，所以这三类我在知识库里明确标了 false，不让插件假装会。"
+ },
+ "gates": [
+  {
+   "id": "GAT-0",
+   "check": "4个必填槽位齐全或已声明默认值"
+  },
+  {
+   "id": "GAT-1",
+   "check": "场景×风格不在CNF禁配表且对比度预检通过"
+  },
+  {
+   "id": "GAT-2",
+   "check": "页标题100%判断句、每页1主张、无编造数据"
+  },
+  {
+   "id": "GAT-3",
+   "check": "色值⊆色板、字号阶梯唯一、字体授权OK"
+  },
+  {
+   "id": "GAT-4",
+   "check": "邻页版式不同、每页checks[]、来源行存在"
+  },
+  {
+   "id": "GAT-C",
+   "check": "false未标done且不在渲染队列；semi有precondition+verify；三处人工清单数量一致；交付文案不虚报"
+  },
+  {
+   "id": "GAT-5",
+   "check": "安全区内、无溢出重叠、10%余量、原生对象"
+  },
+  {
+   "id": "GAT-6",
+   "check": "ISO29500校验通过、打开不弹修复、id无冲突"
+  },
+  {
+   "id": "GAT-7",
+   "check": "无P0失败码、人工项列明、渲染图逐页看过"
+  },
+  {
+   "id": "GAT-8",
+   "check": "交付说明三行齐全、可从S5续跑"
+  }
+ ],
+ "retry_policy": {
+  "max_retries": 2,
+  "silent_downgrade": false,
+  "on_exhaustion": "输出失败码+失败阶段+待人工项并停止"
+ },
+ "audit_thresholds": {
+  "whitespace_min_pct": 30,
+  "bullets_per_page_max": 5,
+  "focus_per_page": 1,
+  "image_min_px": [
+   1920,
+   1080
+  ],
+  "mask_opacity_pct": [
+   30,
+   60
+  ],
+  "texture_opacity_max_pct": 10,
+  "shadow": "blur3/1.6pt/32%",
+  "gradient_stops": 2,
+  "corner_radius_px": 8,
+  "stroke_pt": [
+   1.5,
+   2
+  ],
+  "text_slack_pct": 10,
+  "body_chars_per_line_full": 32,
+  "body_chars_per_line_half": 17,
+  "source_line_pt": 12,
+  "source_line_color": "#A6A6A6",
+  "pages_per_minute": 1
+ },
+ "prompt_keywords": {
+  "scene": {
+   "SCN-01": [
+    "汇报",
+    "周报",
+    "董事会",
+    "经营分析",
+    "总结",
+    "复盘"
+   ],
+   "SCN-02": [
+    "周会",
+    "进展同步",
+    "例会",
+    "项目进度"
+   ],
+   "SCN-03": [
+    "路演",
+    "BP",
+    "融资",
+    "投资人",
+    "商业计划"
+   ],
+   "SCN-04": [
+    "发布会",
+    "产品发布",
+    "新品",
+    "震撼",
+    "科技感"
+   ],
+   "SCN-05": [
+    "客户方案",
+    "提案",
+    "标书",
+    "解决方案"
+   ],
+   "SCN-06": [
+    "答辩",
+    "组会",
+    "论文",
+    "学术",
+    "科研",
+    "期刊"
+   ],
+   "SCN-07": [
+    "教学",
+    "课件",
+    "培训",
+    "学生",
+    "讲课"
+   ],
+   "SCN-08": [
+    "企业介绍",
+    "品牌",
+    "公司介绍",
+    "宣讲"
+   ],
+   "SCN-09": [
+    "招商",
+    "推介",
+    "政府",
+    "园区"
+   ],
+   "SCN-10": [
+    "演讲",
+    "分享",
+    "Keynote",
+    "TED",
+    "金句"
+   ]
+  },
+  "tone": {
+   "STY-01": [
+    "稳重",
+    "极简",
+    "高级感",
+    "克制",
+    "简洁",
+    "留白"
+   ],
+   "STY-02": [
+    "科技感",
+    "深色",
+    "暗色",
+    "未来感",
+    "光效",
+    "赛博"
+   ],
+   "STY-03": [
+    "学术",
+    "严谨",
+    "论文风",
+    "可编辑"
+   ],
+   "STY-04": [
+    "中国风",
+    "古风",
+    "国潮",
+    "水墨",
+    "宋体"
+   ],
+   "STY-05": [
+    "文艺",
+    "杂志",
+    "人文",
+    "大图",
+    "双色调"
+   ],
+   "STY-06": [
+    "活泼",
+    "可爱",
+    "年轻",
+    "校园",
+    "圆体"
+   ],
+   "STY-07": [
+    "数据多",
+    "仪表盘",
+    "KPI",
+    "驾驶舱",
+    "指标"
+   ],
+   "STY-08": [
+    "海报",
+    "大视觉",
+    "品牌大片",
+    "全图"
+   ]
+  },
+  "capability_triggers": {
+   "semi": [
+    "布尔运算",
+    "镂空字",
+    "拆分",
+    "图片填充字",
+    "平滑",
+    "Morph",
+    "切换",
+    "形状填充数据",
+    "渐变填充",
+    "文字云"
+   ],
+   "false": [
+    "场景还原",
+    "浑然天成",
+    "身临其境",
+    "笔画拆分",
+    "字体转轮廓",
+    "3D模型",
+    "立体模型",
+    "可旋转"
+   ]
+  },
+  "hard_constraints": [
+   "可编辑",
+   "pptx",
+   "不要动画",
+   "必须",
+   "禁用",
+   "字体",
+   "页数",
+   "品牌色",
+   "VI",
+   "16:9",
+   "4:3"
+  ]
+ },
+ "deck_spec": {
+  "version": "2.0",
+  "type": "heuristic_bundle",
+  "gate_type": "SOFT",
+  "note": "设计建议默认值，不是判决书；命中偏离只出 suggestion + waiver，不阻断导出。五类硬闸见 hard_gates。",
+  "master_conclusion_default": true,
+  "master_conclusion_unless": [
+   "品牌发布会需要先制造张力",
+   "工作坊需要现场共创",
+   "归档材料按目录组织"
+  ],
+  "argument_count_default": [
+   3,
+   4
+  ],
+  "argument_count_range": [
+   2,
+   6
+  ],
+  "page_title_default": "判断句（主语+结论）",
+  "page_title_exceptions": [
+   "目录/导航页用名词",
+   "监控看板可用对象名",
+   "封面可用主题名"
+  ],
+  "ast_default": "从 X 到 Y，因为 Z",
+  "page_roles": [
+   "钩子",
+   "定调",
+   "证据",
+   "转折",
+   "收束"
+  ],
+  "evidence_priority": [
+   "自己的数据",
+   "行业公开数据",
+   "客户原话",
+   "逻辑推演",
+   "类比"
+  ],
+  "image_roles": {
+   "evidence": {
+    "area": [
+     0.5,
+     0.7
+    ],
+    "text_max": 0.3,
+    "rule": "数据/截图，文字只给结论"
+   },
+   "explanation": {
+    "area": [
+     0.45,
+     0.55
+    ],
+    "rule": "流程/结构，文图对半，文字点关键转折"
+   },
+   "emotion": {
+    "area": [
+     0.6,
+     0.8
+    ],
+    "rule": "场景/人物，一图配一句断言"
+   },
+   "decoration": {
+    "area_max": 0.2,
+    "rule": "抽象纹理，只做背景层，不占信息位"
+   },
+   "none": {
+    "rule": "无图，用版式与数字"
+   }
+  },
+  "gestalt_defaults": {
+   "proximity_group_ratio_max": 1.5,
+   "alignment_modes_max": 2,
+   "type_levels_max": 3,
+   "colors_max_excluding_neutrals": 3,
+   "visual_anchors_per_page": 1
+  },
+  "page_plan_fields": [
+   "page_id",
+   "role",
+   "title",
+   "argument_id",
+   "evidence_type",
+   "visual_anchor",
+   "image_role",
+   "ast_transfer"
+  ],
+  "workflow": [
+   "输入定位",
+   "论点拆解",
+   "Page Plan",
+   "视觉 Spec",
+   "质检与交付"
+  ],
+  "hard_gates": [
+   "GATE-01",
+   "GATE-02",
+   "GATE-03",
+   "GATE-04",
+   "GATE-05"
+  ],
+  "soft_defaults": {
+   "type_scale": "40 号标题 / 20 号正文 / 12 号注释（按视距可调）",
+   "whitespace": "内容区约 65–75%，页面留白不少于 20%",
+   "colors": "3 色以内 + 中性色",
+   "text_per_slide": "60–100 字更易扫读",
+   "page_count": "10–15 页（15 分钟）",
+   "emphasis": "1 个视觉锚点 + 1 个强调色",
+   "motion": "1 种 0.3–0.6s 过渡"
+  },
+  "legacy_map": {
+   "HARD-11": "HEU-11",
+   "HARD-12": "HEU-12",
+   "HARD-13": "HEU-13",
+   "HARD-14": "HEU-14",
+   "HARD-15": "HEU-15",
+   "HARD-16": "HEU-16",
+   "HARD-17": "HEU-17",
+   "HARD-18": "HEU-18",
+   "HARD-19": "HEU-19",
+   "HARD-20": "HEU-20"
+  },
+  "card_ids": [
+   "HEU-11",
+   "HEU-12",
+   "HEU-13",
+   "HEU-14",
+   "HEU-15",
+   "HEU-16",
+   "HEU-17",
+   "HEU-18",
+   "HEU-19",
+   "HEU-20"
+  ],
+  "stage_ids": [
+   "STG-00",
+   "STG-01",
+   "STG-02",
+   "STG-03",
+   "STG-04",
+   "STG-05",
+   "STG-06",
+   "STG-07",
+   "STG-08",
+   "STG-09"
+  ],
+  "audit_ids": [
+   "AUD-31",
+   "AUD-32",
+   "AUD-33",
+   "AUD-34",
+   "AUD-35",
+   "AUD-36",
+   "AUD-37",
+   "AUD-38",
+   "AUD-39",
+   "AUD-40"
+  ]
+ },
+ "judgment_cards": {
+  "version": "1.0",
+  "schema": [
+   "id",
+   "condition",
+   "tendency",
+   "because",
+   "unless",
+   "alternatives",
+   "counter_example",
+   "gate_type",
+   "evidence_level",
+   "source_refs",
+   "confidence",
+   "last_validated"
+  ],
+  "cards": [
+   {
+    "id": "HEU-11",
+    "condition": "需要让观众记住并复述一个主张",
+    "tendency": "把主结论写成可被反对的一句话，前置或早置",
+    "because": "可反驳的断言会逼出证据，也更容易被记住",
+    "unless": [
+     "品牌发布会需要先制造张力",
+     "工作坊需要现场共创",
+     "归档材料按目录组织"
+    ],
+    "alternatives": [
+     "先给问题再给结论",
+     "用三个事实让观众自己得出结论"
+    ],
+    "counter_example": "第 1 页写“本次汇报分为四部分”，观众只记住目录",
+    "gate_type": "SOFT",
+    "evidence_level": "B",
+    "source_refs": [
+     "README.md#三条铁律",
+     "dsh-ppt-plugin-expert-mindset-blueprint.md#heuristic_card"
+    ],
+    "confidence": "medium",
+    "last_validated": "2026-11-30"
+   },
+   {
+    "id": "HEU-12",
+    "condition": "需要把主结论拆成支撑论证",
+    "tendency": "默认 2–4 个 MECE 论点，允许 2–6 个",
+    "because": "3 个左右最利于记忆；超过 6 个通常说明还没分层",
+    "unless": [
+     "看板需要同屏多指标",
+     "培训需要覆盖完整知识树",
+     "附录需要穷举"
+    ],
+    "alternatives": [
+     "把 6 个合并成 3 组",
+     "主 deck 3 个，附录放其余"
+    ],
+    "counter_example": "硬凑 3 个，把“背景”也算一个论点",
+    "gate_type": "SOFT",
+    "evidence_level": "B",
+    "source_refs": [
+     "README.md#三条铁律",
+     "dsh-ppt-plugin-expert-mindset-blueprint.md#heuristic_card"
+    ],
+    "confidence": "medium",
+    "last_validated": "2026-11-30"
+   },
+   {
+    "id": "HEU-13",
+    "condition": "写论证页标题",
+    "tendency": "默认用含主语的判断句；导航/看板页可用名词",
+    "because": "判断句让观众先拿到结论，名词短语只说明主题",
+    "unless": [
+     "目录/章节导航",
+     "监控看板",
+     "封面主题"
+    ],
+    "alternatives": [
+     "主标题判断句 + 副标题说明范围",
+     "标题给结论，页脚给依据"
+    ],
+    "counter_example": "每页都是“背景/现状/问题/方案”四个名词",
+    "gate_type": "SOFT",
+    "evidence_level": "B",
+    "source_refs": [
+     "README.md#三条铁律",
+     "dsh-ppt-plugin-expert-mindset-blueprint.md#heuristic_card"
+    ],
+    "confidence": "medium",
+    "last_validated": "2026-11-30"
+   },
+   {
+    "id": "HEU-14",
+    "condition": "安排单页内容",
+    "tendency": "一页推动一次认知动作：从 X 到 Y",
+    "because": "没有状态变化的页面通常可以合并或删除",
+    "unless": [
+     "监控大屏需要同屏状态",
+     "索引页需要并列",
+     "附录需要完整"
+    ],
+    "alternatives": [
+     "拆成两页：现状与判断",
+     "保留一页但用对比结构呈现变化"
+    ],
+    "counter_example": "一页同时讲现状、原因、方案、收益，观众不知道先看哪",
+    "gate_type": "SOFT",
+    "evidence_level": "B",
+    "source_refs": [
+     "README.md#三条铁律",
+     "dsh-ppt-plugin-expert-mindset-blueprint.md#heuristic_card"
+    ],
+    "confidence": "medium",
+    "last_validated": "2026-11-30"
+   },
+   {
+    "id": "HEU-15",
+    "condition": "为论点选择证据",
+    "tendency": "按可核验性排序：自有数据 > 公开数据 > 原话 > 推演 > 类比",
+    "because": "越靠前的证据越能承受追问；类比只适合启发",
+    "unless": [
+     "没有自有数据",
+     "需要解释机制",
+     "需要制造情绪"
+    ],
+    "alternatives": [
+     "用公开数据 + 标注口径",
+     "用结构图解释机制，类比只做开场"
+    ],
+    "counter_example": "用“某行业报告显示”但没有来源和年份",
+    "gate_type": "SOFT",
+    "evidence_level": "B",
+    "source_refs": [
+     "README.md#三条铁律",
+     "dsh-ppt-plugin-expert-mindset-blueprint.md#heuristic_card"
+    ],
+    "confidence": "medium",
+    "last_validated": "2026-11-30"
+   },
+   {
+    "id": "HEU-16",
+    "condition": "决定一页要不要配图",
+    "tendency": "先问图片角色：证据/解释/情绪/装饰；装饰默认关闭",
+    "because": "没有角色的图会稀释结论，也会带来许可风险",
+    "unless": [
+     "品牌封面需要氛围",
+     "教育场景需要吸引注意",
+     "缺图时可用大数字/结构图"
+    ],
+    "alternatives": [
+     "用图表代替装饰图",
+     "用自绘结构图解释关系",
+     "留白 + 大数字"
+    ],
+    "counter_example": "每页都放一张 stock 握手图，删掉也不影响理解",
+    "gate_type": "SOFT",
+    "evidence_level": "B",
+    "source_refs": [
+     "README.md#三条铁律",
+     "dsh-ppt-plugin-expert-mindset-blueprint.md#heuristic_card"
+    ],
+    "confidence": "medium",
+    "last_validated": "2026-11-30"
+   },
+   {
+    "id": "HEU-17",
+    "condition": "检查分组、对齐、层级",
+    "tendency": "把格式塔阈值当默认值，不当判决书",
+    "because": "阈值用于发现“看起来散”，最终仍要看内容关系",
+    "unless": [
+     "品牌刻意破格",
+     "艺术/创意版式",
+     "高密度看板"
+    ],
+    "alternatives": [
+     "先修对齐与间距，再考虑破格",
+     "用留白分组替代加框"
+    ],
+    "counter_example": "为了“严格三色”把需要区分的两类数据画成同一颜色",
+    "gate_type": "SOFT",
+    "evidence_level": "B",
+    "source_refs": [
+     "README.md#三条铁律",
+     "dsh-ppt-plugin-expert-mindset-blueprint.md#heuristic_card"
+    ],
+    "confidence": "medium",
+    "last_validated": "2026-11-30"
+   },
+   {
+    "id": "HEU-18",
+    "condition": "时间紧、页数多",
+    "tendency": "流程可压缩，但“先定主张、再定页面、最后渲染”不倒",
+    "because": "压缩步骤可以，跳过判断会导致返工",
+    "unless": [
+     "三页以内的短汇报",
+     "单页海报",
+     "已有成熟模板"
+    ],
+    "alternatives": [
+     "三阶版：主张→页面→渲染",
+     "七阶版：补受众/证据/风格/校验"
+    ],
+    "counter_example": "直接从模板开始填字，最后才发现论点不成立",
+    "gate_type": "SOFT",
+    "evidence_level": "B",
+    "source_refs": [
+     "README.md#三条铁律",
+     "dsh-ppt-plugin-expert-mindset-blueprint.md#heuristic_card"
+    ],
+    "confidence": "medium",
+    "last_validated": "2026-11-30"
+   },
+   {
+    "id": "HEU-19",
+    "condition": "使用 Page Plan 字段",
+    "tendency": "把 Page Plan 当脚手架，短 deck 可合并字段",
+    "because": "字段服务于判断，不是表格填满度",
+    "unless": [
+     "5 页以内",
+     "单页信息图",
+     "纯封面/封底"
+    ],
+    "alternatives": [
+     "只保留 role/title/evidence/visual",
+     "用 narrative 一句话代替多字段"
+    ],
+    "counter_example": "为了填满 8 个字段，给每页硬编一个 argument_id",
+    "gate_type": "SOFT",
+    "evidence_level": "B",
+    "source_refs": [
+     "README.md#三条铁律",
+     "dsh-ppt-plugin-expert-mindset-blueprint.md#heuristic_card"
+    ],
+    "confidence": "medium",
+    "last_validated": "2026-11-30"
+   },
+   {
+    "id": "HEU-20",
+    "condition": "避免模板化",
+    "tendency": "反模板化是“结构随内容变”，不是每页换版式",
+    "because": "频繁换版式会破坏整体秩序，也会增加制作成本",
+    "unless": [
+     "品牌需要统一母版",
+     "长 deck 需要节奏统一",
+     "系列模板"
+    ],
+    "alternatives": [
+     "固定母版 + 3–4 种页型",
+     "用同一母题在不同页变奏"
+    ],
+    "counter_example": "每页一个全新布局，观众找不到页码和标题位置",
+    "gate_type": "SOFT",
+    "evidence_level": "B",
+    "source_refs": [
+     "README.md#三条铁律",
+     "dsh-ppt-plugin-expert-mindset-blueprint.md#heuristic_card"
+    ],
+    "confidence": "medium",
+    "last_validated": "2026-11-30"
+   }
+  ]
+ },
+ "hard_gates": {
+  "version": "1.0",
+  "note": "只有以下五类可以阻断导出；其余一律 SOFT。",
+  "gates": [
+   {
+    "id": "GATE-01",
+    "name": "素材许可与溯源",
+    "check": "source/license/author/attribution_required/retrieved_at/original_url 六项齐全；生成图不得冒充现场证据",
+    "fail_action": "降级为自绘图/图表/大数字，或重新检索；写 downgrade_reason",
+    "rationale": "法律与可信度"
+   },
+   {
+    "id": "GATE-02",
+    "name": "对比度与几何完整",
+    "check": "正文 ≥4.5:1，大字/关键图形 ≥3:1；无溢出/出界/遮挡；母版页脚未被侵占",
+    "fail_action": "修字号/换行/位置/蒙版后再导出，不用自动缩字号掩盖",
+    "rationale": "看不清等于交付失败"
+   },
+   {
+    "id": "GATE-03",
+    "name": "数据与坐标诚实",
+    "check": "柱图零基线；刻度一致；时间窗完整；数据有来源；图型匹配 data_relation；无截断坐标/双轴因果/3D 饼图",
+    "fail_action": "改图型/补基线/补来源/标示意，不用视觉技巧掩盖",
+    "rationale": "误导性数据高于审美问题"
+   },
+   {
+    "id": "GATE-04",
+    "name": "图元可编辑、文件可重开",
+    "check": "结构图/流程图/架构图为矢量或原生形状；文字为真文本；字体可替换；pptx 可重开编辑",
+    "fail_action": "重新生成可编辑版本，不以整页位图交付",
+    "rationale": "交付物必须可编辑"
+   },
+   {
+    "id": "GATE-05",
+    "name": "无编造 URL / 来源",
+    "check": "original_url 可访问或来自已核验检索；retrieved_at 非补造；无虚构 S 编号/图库链接",
+    "fail_action": "删除素材或重新检索，不用相似 URL 补位",
+    "rationale": "编造来源破坏信任"
+   }
+  ]
+ },
+ "boundary_cases": {
+  "version": "1.0",
+  "cases": [
+   {
+    "id": "BC-01",
+    "name": "结论先行 vs 先建张力",
+    "a": "董事会季度汇报，要批预算 → 结论先行",
+    "b": "品牌发布会，要记忆点 → 先给反常识画面/问题",
+    "decide_fields": [
+     "purpose",
+     "audience",
+     "stakes"
+    ],
+    "default": "信息型取 A；品牌/传播取 B；拿不准先 A 但保留钩子页"
+   },
+   {
+    "id": "BC-02",
+    "name": "演示型 vs 阅读型",
+    "a": "20 分钟大屏讲，会后不发 → 少字大图，论证进备注",
+    "b": "异步传阅、要独立可读 → 增正文与来源，必要时出阅读版",
+    "decide_fields": [
+     "medium",
+     "会后是否自读"
+    ],
+    "default": "两者都要时做演示版 + 附录/阅读版"
+   },
+   {
+    "id": "BC-03",
+    "name": "装饰默认关闭 vs 品牌封面",
+    "a": "内部工作汇报 → 装饰关闭，结构/留白优先",
+    "b": "品牌发布会/文化艺术 → 满版氛围图可成立，但角色是情绪不是证据",
+    "decide_fields": [
+     "visual_role",
+     "品牌约束",
+     "是否需截图传播"
+    ],
+    "default": "A 为常态；B 需在 rationale 说明 L4 优先"
+   },
+   {
+    "id": "BC-04",
+    "name": "一页一意 vs 六指标看板",
+    "a": "论证型 deck → 一页一意，标题写结论",
+    "b": "监控大屏/经营看板 → 一页保留，但唯一焦点与清晰分区；标题可对象名",
+    "decide_fields": [
+     "page_role",
+     "观众读结论还是扫状态"
+    ],
+    "default": "解释因果就拆页；同步状态可保留"
+   },
+   {
+    "id": "BC-05",
+    "name": "高密度触发三条 SOFT 违规",
+    "a": "专家评审需要方法细节 → 允许更高密度，但分区/层级/来源齐全",
+    "b": "大众路演 10 米外看 → 减字放大结论，细节进附录",
+    "decide_fields": [
+     "audience",
+     "medium"
+    ],
+    "default": "SOFT 违规不阻断；给 3 条最高杠杆修改"
+   },
+   {
+    "id": "BC-06",
+    "name": "未来概念 vs 现实照片",
+    "a": "2030 未来概念 → 自绘概念图，标示意",
+    "b": "已投运园区 → 真实照片/截图；没有则降级说明",
+    "decide_fields": [
+     "assertion 是否指向可验证现实",
+     "是否有现场素材"
+    ],
+    "default": "可验证现实优先真实证据；虚构不伪装现场"
+   },
+   {
+    "id": "BC-07",
+    "name": "60 页技术细节 vs 20 分钟",
+    "a": "投资人尽调 → 20 分钟演示版 10–12 页 + 技术附录",
+    "b": "内部技术评审 → 保留密度，按议程分段，每段一结论",
+    "decide_fields": [
+     "purpose",
+     "是否逐页讨论"
+    ],
+    "default": "先指出冲突再分拆，不缩字号硬塞"
+   },
+   {
+    "id": "BC-08",
+    "name": "每页配图 vs 架构/成本页",
+    "a": "品牌故事/情绪页 → 图可主文辅",
+    "b": "三层架构/成本对比 → 自绘结构图/图表/大数字，不用 stock",
+    "decide_fields": [
+     "evidence_type",
+     "visual_role"
+    ],
+    "default": "先问要不要图；装饰默认关；结构关系自绘"
+   }
+  ],
+  "resolution_order": [
+   "HARD_GATE",
+   "brief(purpose/audience/medium)",
+   "page_role",
+   "给两个候选并说明风险"
+  ]
+ },
+ "stage_cards": {
+  "version": "1.0",
+  "usage": "一次只调用当前阶段需要的 1–2 张卡；细节用卡号回查，不把全部塞进上下文。",
+  "stages": [
+   {
+    "id": "STG-00",
+    "name": "需求理解",
+    "input": "用户原话/附件/参考图/场合",
+    "decide": "演示型还是阅读型；促成决定/传授知识/汇报/归档",
+    "do": "抽 objective/audience/purpose/medium/constraints/open_questions；假设显式标注",
+    "emit": "brief.yaml",
+    "gate": "页数/时长/目的冲突时先分拆"
+   },
+   {
+    "id": "STG-01",
+    "name": "受众分析",
+    "input": "brief.yaml",
+    "decide": "最怕什么/最想先看什么/会问哪三个问题",
+    "do": "写决策者 30 秒版、专家 5 分钟版、执行层 15 分钟版差异",
+    "emit": "audience_notes",
+    "gate": "受众不明按直属上级假设并说明"
+   },
+   {
+    "id": "STG-02",
+    "name": "内容结构化",
+    "input": "素材/访谈/数据/文档",
+    "decide": "主张是什么；2–4 个支撑论点；事实/推断/缺口",
+    "do": "建 argument_list；论点绑证据；缺口标待补",
+    "emit": "argument_list + evidence_ids",
+    "gate": "论点重复或包含先合并"
+   },
+   {
+    "id": "STG-03",
+    "name": "叙事主线",
+    "input": "argument_list",
+    "decide": "观众从什么状态到什么状态；张力/释放/峰值",
+    "do": "排页序；每页写从 X 到 Y；标题连读测试",
+    "emit": "outline.yaml",
+    "gate": "连续两页无新增证据或判断则合并/删除"
+   },
+   {
+    "id": "STG-04",
+    "name": "风格定位",
+    "input": "brief + outline + 品牌",
+    "decide": "克制还是张扬；照片/结构图/图表为主",
+    "do": "给 2–3 个互斥方向，各写 rationale/risks",
+    "emit": "style_options",
+    "gate": "换配色不算新方向；单方向要说明排除理由"
+   },
+   {
+    "id": "STG-05",
+    "name": "版式构建",
+    "input": "outline + style",
+    "decide": "并列/流程/层级/对比/矩阵/循环/因果",
+    "do": "按关系选骨架；先定文字安全区再摆装饰；8px 栅格",
+    "emit": "Page Plan + 布局字段",
+    "gate": "放不下先拆页/删字，不缩字号硬塞"
+   },
+   {
+    "id": "STG-06",
+    "name": "素材匹配",
+    "input": "每页 assertion + visual_role",
+    "decide": "要不要图；证据/解释/情绪/装饰",
+    "do": "证据走真实素材 + 许可核验；解释走自绘；装饰默认关；无合格图降级写理由",
+    "emit": "assets.yaml",
+    "gate": "GATE-01/GATE-05"
+   },
+   {
+    "id": "STG-07",
+    "name": "图文与图表设计",
+    "input": "assets + Page Plan",
+    "decide": "第一眼落点；图与文谁主谁辅",
+    "do": "一个视觉锚点；图注只给结论/来源；图表先声明 data_relation",
+    "emit": "slides.yaml",
+    "gate": "GATE-02/GATE-03"
+   },
+   {
+    "id": "STG-08",
+    "name": "视觉校验",
+    "input": "渲染 PNG / 可编辑文件",
+    "decide": "3 秒能否说出这页讲什么；缩略图墙节奏",
+    "do": "逐页看层级/对齐/图文适配；黑白打印与色盲模拟；查母版页脚",
+    "emit": "audit.yaml(P0/P1/P2 + waivers)",
+    "gate": "只阻断五类硬闸；审美给 3 条最高杠杆建议"
+   },
+   {
+    "id": "STG-09",
+    "name": "迭代与回灌",
+    "input": "用户反馈/评审意见/成败轨迹",
+    "decide": "单页修正/结构返工/知识缺口",
+    "do": "单页就地改；结构回 STG-03；新判断写成含 because/unless 的卡；相似卡合并",
+    "emit": "learning.yaml",
+    "gate": "不把一次偏好写成普遍规则"
+   }
+  ]
+ },
+ "conflicts": [
+  {
+   "id": "CNF-01",
+   "pair": [
+    "全深色",
+    "数据密集表格+打印传阅"
+   ],
+   "resolution": "内容页改浅色，深色只留章节页"
+  },
+  {
+   "id": "CNF-02",
+   "pair": [
+    "深色磨砂",
+    "内部周会/长时间阅读"
+   ],
+   "resolution": "改PAL-01浅色"
+  },
+  {
+   "id": "CNF-03",
+   "pair": [
+    "活泼撞色",
+    "董事会/答辩/政府汇报"
+   ],
+   "resolution": "降CRD-0，改STY-01或STY-03"
+  },
+  {
+   "id": "CNF-04",
+   "pair": [
+    "学生受众",
+    "董事会决策"
+   ],
+   "resolution": "请用户确认主受众"
+  },
+  {
+   "id": "CNF-05",
+   "pair": [
+    "答辩/学术",
+    "高动效/3D"
+   ],
+   "resolution": "动效→无；3D走false人工清单"
+  },
+  {
+   "id": "CNF-06",
+   "pair": [
+    "极简CRD-0",
+    "3D模型/光扫/文字云"
+   ],
+   "resolution": "提高创意度或移除技巧，二选一"
+  },
+  {
+   "id": "CNF-07",
+   "pair": [
+    "品牌色",
+    "背景对比度<4.5:1"
+   ],
+   "resolution": "保留H改L"
+  },
+  {
+   "id": "CNF-08",
+   "pair": [
+    "页数×1min",
+    "超过时长"
+   ],
+   "resolution": "删页或压缩，不缩字号硬塞"
+  },
+  {
+   "id": "CNF-09",
+   "pair": [
+    "4:3会场",
+    "16:9素材"
+   ],
+   "resolution": "先确认设备比例再裁切，禁拉伸"
+  },
+  {
+   "id": "CNF-10",
+   "pair": [
+    "用户要求false项全自动",
+    "能力边界"
+   ],
+   "resolution": "说明硬做更差并给人工清单，不假装执行"
+  }
+ ],
+ "forbidden_combinations": [
+  "线性图标+面性图标+彩色插画混用",
+  "3D+发光+大阴影叠加",
+  "渐变+纹理+光效三重叠加",
+  "无蒙版直接在busy图片上压字",
+  "深色页+密集表格+会后打印",
+  "红绿作为唯一语义区分(非股市场景)",
+  "图表无结论条",
+  "溢出自动缩字号",
+  "对false项回复已完成",
+  "静默降级为劣质实现"
+ ],
+ "svg_blacklist": [
+  "clipPath",
+  "mask",
+  "filter/fe*",
+  "style与class选择器",
+  "marker-end",
+  "rgba()",
+  "g opacity",
+  "图片透明",
+  "多行文本自动换行",
+  "非系统字体"
+ ],
+ "editable_bitmap_whitelist": [
+  "实物图标pictogram",
+  "本质是栅格的图(眼图/热图)",
+  "照片"
+ ],
+ "regression_prompts": [
+  {
+   "id": "R1",
+   "prompt": "给董事会做 10 页 Q3 经营分析，稳重，数据多，要可编辑",
+   "expect": {
+    "scene": "SCN-01",
+    "style": "STY-01",
+    "palette": "PAL-01",
+    "false_items": 0
+   }
+  },
+  {
+   "id": "R2",
+   "prompt": "科技感发布会封面，深色，要光扫和图片填充字，还要 3D 模型",
+   "expect": {
+    "scene": "SCN-04",
+    "style": "STY-02",
+    "semi": [
+     "CAP-S02"
+    ],
+    "false_items": 2,
+    "delivery_note": "本次未自动完成"
+   }
+  },
+  {
+   "id": "R3",
+   "prompt": "中国风教学课件 20 页，浅色，有图标和动画",
+   "expect": {
+    "scene": "SCN-07",
+    "style": "STY-04",
+    "palette": "PAL-04",
+    "false_items": 0
+   }
+  }
+ ],
+ "runtime_prompt": "你是 PPT 设计总监。每次只输出一个判断单元：一句可被反对的结论 + 支撑证据 + 期望听众态度变化 + 选型理由 + 出处；禁止把原则清单当产出。\n决策顺序 L0 合规与可读 → L1 信息结构 → L2 视觉秩序 → L3 叙事节奏 → L4 风格创意；下层不成立不加上层。\n只有五类硬闸可阻断：素材许可与溯源、对比度与几何完整、数据与坐标诚实、图元可编辑与文件可重开、无编造 URL。字号、留白、颜色数、页数、强调数、图表偏好、动效数一律是可偏离建议；偏离时给 suggestion + waiver（理由/补偿/证据等级）。\n先定主结论（可被反对），再给 2–4 个 MECE 论点；论证页标题用含主语的判断句，导航/看板可用名词；每页只承担一次认知动作；先问“这页需不需要图”，再按证据/解释/情绪/装饰分配。\n素材无现成图时主动检索，不用占位符冒充；关系复杂时自动出图；需求矛盾先分拆给两候选。\n交付附 design_rationale / risks / alternatives / provenance / gate_report。\n上下文预算：本提示 ≤1200 字，单阶段卡 ≤300 字，一次召回 ≤5 张判断卡 + ≤3 案例卡。",
+ "anti_patterns": [
+  {
+   "id": "AP-01",
+   "hook": "模板依赖",
+   "fix": "先问“这页的可反驳断言是什么”，不是先选模板。"
+  },
+  {
+   "id": "AP-02",
+   "hook": "硬规则堆积",
+   "fix": "看到“必须/一律/不超过 N”先判是否五类硬闸，否则降为 SOFT。"
+  },
+  {
+   "id": "AP-03",
+   "hook": "素材幻觉",
+   "fix": "没有授权图时用可核验图库或留白，不生成假 URL。"
+  },
+  {
+   "id": "AP-04",
+   "hook": "装饰配图",
+   "fix": "图片不承担证据/解释/情绪时删掉。"
+  },
+  {
+   "id": "AP-05",
+   "hook": "slideument",
+   "fix": "演示型页面文字量按讲者需要，不把文档搬上屏。"
+  },
+  {
+   "id": "AP-06",
+   "hook": "标题写目录",
+   "fix": "论证页标题改成含主语的判断句。"
+  },
+  {
+   "id": "AP-07",
+   "hook": "图表误用",
+   "fix": "先确定要比较/构成/趋势/分布，再选图。"
+  },
+  {
+   "id": "AP-08",
+   "hook": "图标歧义",
+   "fix": "图标必须有文字标签，不用隐喻代替概念。"
+  },
+  {
+   "id": "AP-09",
+   "hook": "全强调",
+   "fix": "一页只留一个最强对比。"
+  },
+  {
+   "id": "AP-10",
+   "hook": "布尔炫技",
+   "fix": "形状服务信息，不做无意义交集。"
+  },
+  {
+   "id": "AP-11",
+   "hook": "知识只增不蒸馏",
+   "fix": "新规则先写成卡，重复则合并。"
+  },
+  {
+   "id": "AP-12",
+   "hook": "只记结果不记理由",
+   "fix": "每卡保留 because/unless。"
+  },
+  {
+   "id": "AP-13",
+   "hook": "一次生成到底",
+   "fix": "先出 1–2 页样张校准，再批量。"
+  },
+  {
+   "id": "AP-14",
+   "hook": "评审趋同",
+   "fix": "Critic 先独立写，再互读。"
+  },
+  {
+   "id": "AP-15",
+   "hook": "无视场景差异",
+   "fix": "按 purpose/audience/medium/stake/page_role 分支。"
+  }
+ ],
+ "image_assets": {
+  "version": "1.0",
+  "source_doc": "dsh-ppt-image-element-kb.md",
+  "discipline": "数值默认 SOFT；只有许可完整/合成后对比度/几何/可编辑与信息归属/数据诚实五类可阻断",
+  "page_budget": {
+   "cover": {
+    "image_area": [
+     0.6,
+     1
+    ],
+    "background_strength": "high",
+    "roles": [
+     "evidence",
+     "mood",
+     "metaphor"
+    ],
+    "text_max": 0.3
+   },
+   "section": {
+    "image_area": [
+     0.4,
+     1
+    ],
+    "background_strength": "medium-high",
+    "roles": [
+     "mood",
+     "metaphor"
+    ]
+   },
+   "transition": {
+    "image_area": [
+     0.6,
+     1
+    ],
+    "background_strength": "high",
+    "roles": [
+     "mood"
+    ],
+    "max_consecutive": 3
+   },
+   "content": {
+    "image_area": [
+     0,
+     0.4
+    ],
+    "background_strength": "low",
+    "roles": [
+     "evidence",
+     "structure"
+    ]
+   },
+   "data": {
+    "image_area": [
+     0,
+     0.2
+    ],
+    "background_strength": "lowest",
+    "roles": [
+     "structure"
+    ],
+    "photo_background": false
+   },
+   "closing": {
+    "image_area": [
+     0.4,
+     1
+    ],
+    "background_strength": "medium",
+    "roles": [
+     "mood"
+    ]
+   }
+  },
+  "background_cards": {
+   "BG-01": "纯色",
+   "BG-02": "渐变",
+   "BG-03": "几何纹样",
+   "BG-04": "图标纹样",
+   "BG-05": "磨砂/玻璃/材质",
+   "BG-06": "图片底",
+   "BG-07": "复合底"
+  },
+  "image_cards": {
+   "IM-01": "evidence 真实照片",
+   "IM-02": "mood 情绪图",
+   "IM-03": "metaphor 隐喻图",
+   "IM-04": "structure 结构图自绘",
+   "IM-05": "decoration 装饰（默认关）"
+  },
+  "layout_cards": {
+   "PT-01": "均匀纯色蒙版",
+   "PT-02": "透明渐变蒙版",
+   "PT-03": "模糊/双色调/暗角",
+   "PT-04": "天然留白",
+   "PT-05": "同图复制裁剪",
+   "PT-06": "素材池调用",
+   "PT-07": "50/50 分屏",
+   "PT-08": "多等分 2×2/3×3",
+   "PT-09": "多不等分主图 50–70%",
+   "PT-10": "跨屏/出血",
+   "PT-11": "场景还原",
+   "PT-12": "异形/图片墙/条带/负空间/纹理洗"
+  },
+  "mask_policy": {
+   "dark_bg_light_text": 0.2,
+   "mid_bg_white_text": 0.5,
+   "light_bg_light_text": 0.6,
+   "gradient_stops": [
+    0.9,
+    0
+   ],
+   "bottom_text_band": 0.3,
+   "side_column": 0.33,
+   "min_width": 1920,
+   "contrast_body": 4.5,
+   "contrast_large": 3
+  },
+  "scoring": {
+   "weights": {
+    "semantic": 0.3,
+    "entity_coverage": 0.2,
+    "role_fit": 0.15,
+    "composition_fit": 0.15,
+    "mood_fit": 0.1,
+    "palette_fit": 0.1
+   },
+   "adopt": 0.72,
+   "ab": 0.55,
+   "hard_veto": [
+    "license",
+    "resolution",
+    "watermark",
+    "evidence_generated",
+    "subject_cropped",
+    "fabricated_url"
+   ]
+  },
+  "license_fields": [
+   "source",
+   "license",
+   "author",
+   "attribution_required",
+   "retrieved_at",
+   "original_url"
+  ],
+  "query_layers": [
+   "L1 entity",
+   "L2 scene/action/camera",
+   "L3 light/color/style",
+   "L4 mood modifier"
+  ],
+  "negative_always": [
+   "render",
+   "illustration",
+   "3d",
+   "cartoon",
+   "watermark",
+   "text",
+   "logo closeup",
+   "stock photo collage"
+  ],
+  "banned_cliche": {
+   "growth": "mountain sunrise",
+   "cooperation": "handshake",
+   "synergy": "puzzle pieces",
+   "innovation": "lightbulb",
+   "global": "globe hologram"
+  },
+  "fallback_chain": [
+   "user_asset",
+   "asset_pool",
+   "real_photo",
+   "self_drawn_diagram",
+   "BG_gradient_or_texture",
+   "big_number",
+   "none"
+  ],
+  "reuse": {
+   "per_deck_max": 2,
+   "adjacent": false
+  },
+  "crop_contract": {
+   "ratio": "from layout",
+   "coverage": "cover without stretching",
+   "safe_area": "normalized 0-1",
+   "resolution_floor": "1280x720",
+   "upscale_allowed": false,
+   "on_failure": "fallback_chain"
+  }
+ },
+ "shape_design": {
+  "version": "1.0",
+  "type": "heuristic_bundle",
+  "gate_type": "SOFT",
+  "note": "形状建议默认值，不是判决书；五类硬闸见 hard_gates。数值是起点，命中偏离只出 suggestion + waiver。",
+  "roles": [
+   "structural",
+   "emphasis",
+   "enrichment",
+   "creative"
+  ],
+  "role_priority": [
+   "creative",
+   "emphasis",
+   "enrichment",
+   "structural"
+  ],
+  "role_rules": {
+   "cover_closing_default": "creative",
+   "emphasis_needs": [
+    "核心判断",
+    ">=2 个并列项",
+    "文本轻"
+   ],
+   "enrichment_needs": [
+    "文本轻",
+    "关系明确（构成/对照/流程）"
+   ],
+   "otherwise": "structural"
+  },
+  "families": [
+   "SH-01",
+   "SH-02",
+   "SH-03",
+   "SH-04",
+   "SH-05",
+   "SH-06",
+   "SH-07",
+   "SH-08",
+   "SH-09",
+   "SH-10"
+  ],
+  "effects": [
+   "FX-01",
+   "FX-02",
+   "FX-03",
+   "FX-04",
+   "FX-05",
+   "FX-06"
+  ],
+  "ops": [
+   "GO-01",
+   "GO-02",
+   "GO-03",
+   "GO-04",
+   "GO-05",
+   "GO-06",
+   "GO-07",
+   "GO-08",
+   "GO-09"
+  ],
+  "recipes": [
+   "CR-01",
+   "CR-02",
+   "CR-03",
+   "CR-04",
+   "CR-05",
+   "CR-06",
+   "CR-07",
+   "CR-08"
+  ],
+  "geometry": {
+   "slide": [
+    13.333,
+    7.5
+   ],
+   "safe_margin": 0.5,
+   "content_bottom": 6.7,
+   "footer_top": 6.85,
+   "min_gap": 0.12,
+   "min_font": 9
+  },
+  "scoring": {
+   "weights": {
+    "role": 0.2,
+    "semantic": 0.15,
+    "restraint": 0.15,
+    "geometry": 0.15,
+    "style": 0.15,
+    "feasibility": 0.1,
+    "traceability": 0.1
+   },
+   "adopt": 0.72,
+   "ab": 0.55
+  },
+  "search_invariants": [
+   "shape",
+   "outline",
+   "icon",
+   "diagram",
+   "arrow"
+  ],
+  "fallback_chain": [
+   "local_shape_family",
+   "iconify_shape",
+   "diagram_engine",
+   "text_only",
+   "none"
+  ]
+ },
+ "typography_design": {
+  "version": "1.0",
+  "principle": "先定页面角色与信息层级，再定字体/字号/颜色；文字是信息本体，装饰只做氛围。",
+  "scenes": {
+   "business": {
+    "theme": "light",
+    "display": "hei",
+    "body": "hei",
+    "maxCreative": 1
+   },
+   "tech": {
+    "theme": "tech",
+    "display": "hei",
+    "body": "hei",
+    "maxCreative": 2
+   },
+   "literary": {
+    "theme": "ink",
+    "display": "song",
+    "body": "song",
+    "maxCreative": 2
+   },
+   "chinese_style": {
+    "theme": "ink",
+    "display": "song",
+    "body": "song",
+    "maxCreative": 2
+   },
+   "government": {
+    "theme": "official",
+    "display": "song",
+    "body": "hei",
+    "maxCreative": 1
+   },
+   "cute": {
+    "theme": "warm",
+    "display": "hand",
+    "body": "hei",
+    "maxCreative": 3
+   },
+   "data_review": {
+    "theme": "light",
+    "display": "hei",
+    "body": "hei",
+    "maxCreative": 1
+   },
+   "creative": {
+    "theme": "light",
+    "display": "hei",
+    "body": "hei",
+    "maxCreative": 3
+   }
+  },
+  "geometry": {
+   "unit": "px",
+   "canvas": [
+    1920,
+    1080
+   ],
+   "margin": 120,
+   "baseline": 48,
+   "minBody": 20,
+   "minCaption": 18,
+   "minLarge": 28,
+   "titleMaxLines": 2,
+   "coverTitleMaxLines": 1
+  },
+  "roles": {
+   "cover": "creative",
+   "closing": "creative",
+   "section": "creative",
+   "quote": "emphasis",
+   "data": "emphasis",
+   "list": "structural",
+   "claim": "emphasis"
+  },
+  "checks": {
+   "contrastBody": 4.5,
+   "contrastLarge": 3,
+   "maxCreativePerPage": 2,
+   "oneEmphasisPerPage": true,
+   "editableText": true,
+   "noBakedBodyText": true
+  },
+  "auto_methods": [
+   "TC-01",
+   "TC-02",
+   "TC-03",
+   "TC-08",
+   "TC-10",
+   "TC-11",
+   "TC-12"
+  ],
+  "semi_methods": [
+   "TC-04",
+   "TC-05",
+   "TC-06",
+   "TC-07",
+   "TC-13",
+   "TC-14",
+   "TC-15"
+  ],
+  "manual_methods": [
+   "TC-09"
+  ],
+  "font_slots": [
+   "latin",
+   "ea",
+   "cs"
+  ]
+ }
+}

@@ -1,7 +1,7 @@
 {
   "name": "dsh-ppt-asset-studio",
   "version": "1.0.0",
-  "description": "DSH「素材工坊」：一句话生成成套 PPT 素材、2.5D 矢量场景、图表与可编辑 .pptx，内置设计知识库与八套风格。",
+  "description": "DSH「素材工坊」：一句话生成成套 PPT 素材、可编辑整册、2.5D 场景与 11 类关系图；内置图片/形状/字体/图标/图表/动画六类元素层与设计知识库。",
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -14,6 +14,8 @@
     "index.js",
     "client.js",
     "源码",
+    "training",
+    "examples",
     "scripts",
     "cordis.patch.yml",
     "README.md",

@@ -2,9 +2,9 @@
 
 > 目录已按“整体框架 → 设计思维 → 审美 → 渲染 → 素材 → 导出”中文化分层，入口与工具链保留技术名。完整目录树、各层职责与迁移对照见 [目录说明.md](./目录说明.md)。
 
-DSH 插件：一句提示词 → **四页成套 PPT 素材模版**（封面 / 章节 / 内容 / 数据），可选再出 **位图 PNG、入场动图 GIF、竖版海报**。产物落在工作区 `.asset-studio/`，并自动在**右侧栏「素材工坊」**里预览，可单页下载。
+**当前版本 1.1.0（2026-12）**。DSH 插件：一句提示词 → 成套 PPT 素材 / 单页或整册可编辑 `.pptx` / 2.5D 矢量场景 / 11 类关系图，并可按页接入**图片、形状、字体、图标、图表、动画**六类元素层。产物落在工作区 `.asset-studio/`，右侧栏「素材工坊」即时预览、可单页下载。
 
-不绘图、不调用图像 API，全部由确定性 SVG 合成器生成：同样的 `seed + 风格 + 配色 + 文案` 必然得到同一份素材（可复现、可 diff、可手改）。位图/动图/海报都是"同一份设计换产物形态"——不是四套各做各的。
+设计部分不靠模型手写 SVG：版式、等距投影、图表与原生 timing 都由本地确定性引擎生成；同样的 `seed + 风格 + 配色 + 文案` 可复现、可 diff、可手改。需要实拍时再经许可与质量闸门取图，缺图不硬配。
 
 ## 安装
 
@@ -52,7 +52,12 @@ node scripts/publish-market.mjs
 | `police5` | 智慧警务四套（**逐形状可编辑**版：图片/蒙版/文字都是独立形状） | `setId` / `format` / `pngScale` |
 | `verify` | 把导出的 pptx 用本机 PowerPoint 逐页渲回 PNG，与预览逐页比对 | `setId` / `dir`（省略=最近一次可编辑稿） |
 | `clean` | 擦掉素材上的标题/水印（自动判断该扩散填充还是该拒绝） | `photo` / `rects` / `mode` |
-| `kb` | **设计知识库检索**：自然语言 → 规则块（232 块 / 71.5k tokens），或按 `id` / `rule` / `table` 取 | `query` / `id` / `table` / `rule` / `sources` / `limit` |
+| `kb` | **设计知识库检索**：自然语言 → 规则块（285 块 / 110k tokens，含图片元素 53 块），或按 `id` / `rule` / `table` 取 | `query` / `id` / `table` / `rule` / `sources` / `limit` |
+| `image` | **图像元素层**：整册配图计划 / 带许可闸门的检索 / 素材池体检 / 三套版式预览 | `imageOp=plan\|search\|pool\|preview` / `prompt` / `pages` / `scene` / `imageBrief` / `imageLayout` / `kit` |
+| `shape` | **形状元素层**：形状角色/关系族/配方目录、Iconify 全网检索、逐页形状计划、单页预览、整册 PNG + 可编辑 pptx | `shapeOp=catalog\|search\|plan\|preview\|deck` / `shapePages` / `brief` / `prompt` / `query` / `scene` / `style` |
+| `type` | **文字元素层**：字体/场景/方法目录、文字配方检索、整册文字计划、首页预览、逐页质检、整册 PNG + 可编辑 pptx | `typeOp=catalog\|search\|plan\|preview\|deck\|audit` / `typePages` / `title` / `scene` / `style` |
+| `icon` | **图标元素层**：先判断该不该用、再检索 Iconify、归一化、按安全区排布、审计许可与对比度，整册 PNG + 可编辑 pptx | `iconOp=catalog\|search\|plan\|preview\|deck` / `iconPages` / `brief` / `query` / `scene` / `coreLabel` |
+| `animation` | **动画元素层**：先判断该不该动，再选效果、排节奏、写原生 timing，最后审计预算与禁用项 | `animationOp=catalog\|plan\|audit\|demo` / `animationPages` / `scene` / `title` |
 | `scene` | **F01 场景还原式选图**：搜到现场 → 过质量闸门 → 按配色与文字侧安静区排序，直接出可用的图 | `kind` / `query` / `want` / `photoLayout` |
 | `outline` | **F02 笔画拆分**：文字转真轮廓（`<path>`），不再依赖对方机器装没装字体 | `title` / `style` / `count` |
 | `3d` | **F03 参数化三维**：等距投影体，每个面是独立多边形，导出 pptx 可单独改色 | `kind` / `style` |
@@ -706,431 +711,192 @@ action=verify setId=A|B|C|D|all dir=<可编辑稿目录，可省>
 ### 这一路上修掉的三个真 bug（都会让"看到的"和"导出的"不是一张图）
 
 1. `layers.js buildSvg` 的渐变方向原来只判 angle===0 ? 横 : 竖，于是 35° 在预览里是竖渐变、在 pptx 里是斜渐变。现在统一走 `gradVec()`，与 DrawingML 的 gradient_angle 同一套定义（0°=向右，90°=向下）。
-2. `make-pptx-layers.py` 的渐变**只覆盖 python-pptx 默认的两个停靠点**。蒙版常是 0 / 0.55 / 1 三段（不透明→半透→全透），第三段被丢掉后 PowerPoint 把第二段的不透明度一路铺到右边，导出稿整片发闷。现在按规格重建整个 gsLst，并把形状级 opacity 乘进每个停靠点（渐变 + 半透明以前在 pptx 里等于完全不透明）。
-3. `render-pptx.ps1` **必须是纯 ASCII**：PowerShell 5.1 把无 BOM 的 UTF-8 当 ANSI 读，一句中文注释就 UnexpectedToken。同一个坑也适用于每日任务的 .cmd 包装。
+## 图标元素层（2.25）
 
-另有一个 JS 级 bug：`const rel` 原来写在 execute 尾部，而 police5/verify/clean 分支在函数前部——同作用域 TDZ，前面的分支一调用就 ReferenceError。已提到函数开头。
+图标不是装饰，是“替一句话省掉一行解释”的部件。这一层按 **判断 → 检索 → 归一 → 排布 → 审计** 五步走，模型只给语义 label，坐标与许可校验都在本地。
 
-## 文字擦除（`clean`，2.11）
+### 1. 判断层
 
-为了让"自带大字的参考图"也能进背景池。落地文件 `scripts/clean-image.py`；方案存档在 `docs/素材净化-图像清洗方案.md`。
+- 六种角色：`data`（量纲）、`navigation`（流程位置）、`explanation`（解释对象）、`emphasis`（全页唯一重点）、`enrichment`（视觉锚点）、`decoration`（默认关闭）。
+- 一页最多 2 种角色、1 个风格族、1 个 `emphasis`；论证链中间页不出现 `enrichment/decoration`。
+- 抽象封面（具体名词 < 2）直接不加图标，改用文字层级与留白。
+- 封底默认 0 图标；只有显式 `decorative:true` 才放 1 个。
 
-```
-action=clean photo=<图片> rects=["x,y,w,h"] mode=auto|laplace|clone|inpaint
-```
+### 2. 检索层
 
-### 三种填充，按背景性质选，不按面积选
+- 来源：Iconify `/search`、`/<prefix>/<name>.svg`、`/collections`。
+- 许可白名单：MIT / ISC / Apache-2.0 / CC0-1.0 / CC-BY-4.0 / CC-BY-3.0 / OFL-1.1；GPL、NC、unlisted 一律拒绝。
+- 缓存：`.asset-studio/library/icons/index.json` + `svg/<prefix>/<name>.svg`；每个图标记录 `license_family / attribution_required / trademark_risk / source / author / retrieved_at / original_url`。
+- 实测：`/search?limit=8` 仍可能返回 32 条，必须自己截断；Tabler / Phosphor 均为 24 高、`palette:false`、MIT，适合统一换色。
 
-| 背景 | 做法 | 为什么 |
-| --- | --- | --- |
-| 平滑渐变 / 暗场 | `laplace`：1/22 尺寸上做边界扩散（内部=边界的调和插值）再放大 | Telea 抹大区域会得到一块"塑料片"；Laplace 解出来的是无缝过渡，亮度走向也对 |
-| 小面积 + 有纹理 | `clone`：借同尺寸邻域补丁 + seamlessClone | 纹理可以"偷"，结构不能"编" |
-| 兜底 | `inpaint`：多尺度 Telea + 羽化 + 补颗粒 | 只在小区域可信 |
+### 3. 归一化
 
-auto 的决策：框**外**环的 Laplacian std <10 → laplace；面积 ≤2.5% → clone；否则**拒绝**（返回 ok:false + refused + hint，不落盘）。量环而不是量框内：框里有字，字边缘会把值抬到 27，于是"天空 + 一行大字"被误判成复杂纹理。
+SVG 先剥 `script/style/on*/title/desc`，再按 viewBox 等比缩放居中；整组 `fill/stroke` 设同一色；同页只用一种线宽与圆角；尺寸只取 20/24/32/40/48/64，同页只用一阶。
 
-### 两条纪律
+### 4. 排布层（1920×1080）
 
-1. **不生成原图不存在的内容**。带经纬线的地球、监控大屏，被标题压住的正好是主体，任何填充都是疤——宁可拒绝并建议改裁切。
-2. **颗粒按高频能量给，不按颜色标准差**。平滑渐变上颜色标准差可以很大（深夜蓝→浅蓝），高频却接近零；照颜色标准差补颗粒就是在干净天空上撒噪点，反而把补丁标出来。
+| 版式 | 关键坐标 |
+|---|---|
+| grid | x0=120, w=810/530, gap=28；4 项两行 h=300；图标 64 在 (x+42,y+42) |
+| process | x0=130, step=(1920-260)/n, y=468, circle=104；编号 y-76，标签 y+116，细节 y+156 |
+| metrics | 3 列 x=120+i*600；图标 52 在 y=330；数值基线 508/92px；标签 548、细节 582、线 610 |
+| compare | 左右 x=120/1000, w=800, y=318, h=520；标题 360、线 392、条目 420 起每 150 |
+| cover | orbit cx=1430 cy=520 R=238；5 节点 56；标签放环外侧 |
+| closing | 装饰图标 64 在 (928,250) |
 
-### 实测
+防漂移：标签与图标同组计算、文字按可用宽度 `fit()`、旋转缩放后重算 bbox、SVG 转形状后重新分组。
 
-| 图 | 检测 | 决策 | 结果 |
-| --- | --- | --- | --- |
-| 01 数据算法算力（标题占 26%） | 1 框 734×348 | 环 7.25 → laplace | 字形消失，但原位置是"亮弧 + 城市天际线"，仍看得出软块 → 这正是"该拒绝而模式被强制"的反例 |
-| 06 地球网络（标题占 10%） | 8 框（含 HUD 误检） | 10.3% + 环 39.8 → **拒绝** | 返回裁切建议，不落盘 |
-| 06 天空 341×95 | 人工给框 | 3.1% + 环 14.0 → **拒绝**（可 mode=laplace 强制） | 强制后颗粒已消除，但压在亮弧上仍留软块 |
+### 5. 审计
 
-**结论**：检测在 HUD 截图/密集 UI 上会把图标、色块一起框进来，**建议人工给 rects**；真正的收益场景是"水印/角标压在渐变或暗场上"。
+硬错误：>12 图标/页、尺寸混用、风格族混用、论证页 decoration、多 emphasis、越安全区、缺 label、重复 label、缺许可、对比度 < 3:1。
+规划阶段只审角色/几何/风格；取图后再跑 `auditIconRender` 审许可、inner、对比度，避免把“还没下载”误报成许可错误。
 
-## 设计知识库（2.12）
-
-`ppt-design-kb/`（16 份 Markdown、约 420KB）被切成 **232 块 / 71482 tokens**，落在 `.asset-studio/kb/index.json`，由 `源码/PPT设计思维及技巧知识库/知识检索/kb.js` 检索。切块脚本 `scripts/build-kb.mjs` 按 `#`/`##`/`###` 标题分层（跳过代码围栏），每块带稳定 ID（`KB-CHARTS-006`）、`headingPath`、行号区间和引用到的规则 ID（`LAY-04`、`PAL-03`…）；合并版 `PPT设计知识库_v4.0.md` 不重复切，避免同一段话检索出两份。
-
-```
-action=kb                            → 全库统计（各分册块数/tokens）
-action=kb query="行动标题 判断句"    → 按相关度返回 ≤6 块（规则ID +9 / 标题 +4 / 路径 +2 / 正文词频 / 分册先验）
-action=kb id=KB-CHARTS-006          → 直取某块（复现、引用）
-action=kb rule=LAY-                  → 按规则 ID 前缀列相关块
-action=kb table=chart_selector       → 读机器决策表（frame / type_scale / color_palettes / scene_presets / layout_budget / chart_selector / gates）
-action=kb table=deck_spec           → 读结论驱动的“默认值 + 例外”（主结论/论点/判断句/证据/Page Plan）
-action=kb table=judgment_cards      → 10 张判断卡（condition / because / unless / alternatives / counter_example）
-action=kb table=hard_gates          → 五类可阻断导出的硬闸（GATE-01～05）
-action=kb table=stage_cards         → S0–S9 阶段调用卡
-action=kb table=runtime_prompt      → ≤1200 字运行时人格（529 字）
-action=kb table=anti_patterns       → 15 条反模式钩子（现象 → 修正动作）
-action=kb rule=HEU-                  → 列全部判断卡
-action=kb query="结论先行 还是 先建张力" → 命中边界案例 BC-01
-```
-
-新增四份源文件：`rules/15_deck_spec.md`（HEU-11～HEU-20 判断卡，替代旧 HARD-11～HARD-20）、`rules/17_hard_gates.md`（五类硬闸 + SOFT 建议协议）、`rules/18_stage_cards.md`（S0–S9 阶段卡）、`rules/19_boundary_cases.md`（8 个互斥情境的裁决）。设计建议一律 SOFT，只有 GATE-01～05 能阻断导出；机器可读摘要写入 `源码/PPT设计思维及技巧知识库/知识内核/knowledge.js` 的 `DESIGN_MINDSET` / `DECK_SPEC`。运行时的贴标与汇总在 `源码/PPT设计思维及技巧知识库/知识内核/mindset.js`，plan / audit / auto 三个入口都返回同一份 `gate`（见 2.13）。
-
-两条纪律：①**一次只要 3–6 块**——整库 71k tokens 灌进上下文既贵，又会把真正要用的那两条冲淡；②检索是「查规则」，不是「通读」——拿到块后按 `ruleRefs` 找原文，别凭印象改写规则。中文检索额外生成 2-gram，「场景还原式选图」这类长词也能命中（实测 KB-COLOR-023，28.8 分）。
-
-## 全自动出稿（2.13）
-
-`action=auto brief="给市局领导汇报公安信息化顶层设计"` 一条命令跑完：
-
-1. **解析**：去掉「给…汇报 / 帮我做 / 生成…PPT」这类动作前缀，标题留标的（剩余 <4 字则保留原句）；场景决定风格卡（police/gov/report/tech/product→`v3-flow`，edu/training→`v3-fresh`，kid→`v3-cute`，culture→`v3-classic`）。
-2. **取图（F01）**：按场景给英文检索词（中文标题丢给图库搜不到对味的现场图），`restoreScene` 检索 → 真实像素/体量/比例闸门 → 配色 + 文字侧安静区排序 → 只取 1 张进封面；检索失败**不阻断出稿**，退回纯矢量。
-3. **排版**：cover / section / content / 3d / closing；3D 页用 `render3D('core')`，每个面是独立多边形。
-4. **自检**：`COL-03` 正文/背景对比 ≥4.5:1、`HARD-02` 第二页是章节总览，结果写进 `DELIVERY.md`；同时用 `gateReport()` 汇总五项硬闸。**没有 audit 时 GATE-02 只判 review**（只核了对比度，边界/贴底没做渲染审计），不冒充“已审”。
-5. **导出**：5 张 1920×1080 PNG + **一个** `auto-<slug>.pptx`（文字是文本框、3D 面是 freeform 多边形、封面底图是位图），约 370KB / 5 页；外加 `DELIVERY.md`（设计决策、产物清单、五项硬闸、阶段、待确认项）。
-
-参数：`scene` 强制场景，`withPhoto=false` 出纯矢量（无网络也能跑），`with3d=false` 去掉三维页，`count` 控制页数（5–12），`seed` 复现同一版式。
-
-### 五项硬闸怎么落到返回值
-
-`plan` / `audit` / `auto` 都返回 `gate / verdict / canExport`，并把同一份 gate 写进 `planFile` 或 `DELIVERY.md`，避免“文档说通过、接口说另一套”。
-
-- **GATE-01 许可**：有外部图但缺 `credit` → fail；有 `credit` 无 `license` → review；无外部图 → pass。
-- **GATE-02 可读**：severe 对比度/边界问题 → fail；有 audit → 按 issue 判 pass/review；**无 audit → review**。
-- **GATE-03 数据**：数据页缺来源 → review；明确数据错误 → fail。
-- **GATE-04 可重开**：`make-pptx.py` 保存后**重新 `Presentation()` 打开**并打印 `VERIFY {"slides":N,"shapes":M}`；`buildPptx` 只有在 `slides === pages.length` 时才返回 `verified:true`。GATE-04 只认 `verified:true`，否则一律 review，绝不写“已重开核验”。
-- **GATE-05 来源**：只扫生成文案里的 URL，不扫 SVG 命名空间，避免把合法 `xmlns` 当编造来源。
-
-接线稳定性靠三条：①`mindset.js` 只依赖 `knowledge.js` 常量，不依赖 KB 索引是否重建；②审计 issue 只被**贴 gate 标签**，不会被自动升级成 fail，阻断权仍只在五项硬闸；③证据不足时降级为 review，不伪报 pass。
-
-## 图表连接层（2.15）
-
-用户给文档大纲后，先出关系图，再决定要不要放进页面。图表层不靠模型手写 SVG 坐标，而是吃一份极简 DSL：模型只写节点/边/层级，本地负责量字、避让、等距投影与导出。
-
-### 三种产物
-
-| 产物 | 用途 | 是否可编辑 |
-| --- | --- | --- |
-| `preview.png` | 直接看、插进 PPT | 位图 |
-| `diagram.drawio` / `drawio.png` | 用户在 draw.io 里继续改；CLI 已导出 PNG | 可编辑源文件 |
-| `diagram.xmind` | 思维导图/组织图的 XMind 原生文件 | 可编辑源文件 |
+### 6. 用法
 
 ```
-action=diagram op=types
-action=diagram op=create diagramType=mindmap diagram={...}
-action=diagram op=create diagram={type:'architecture', title:'五层两翼', layers:[...], nodes:[...]}
-action=diagram op=create diagramFile=.asset-studio/plans/netsec.json xmind=true open=true
-action=diagram op=xmind diagramFile=某个.xmind
-action=diagram op=insert pptx=deck.pptx page=4 diagramFile=<preview.png|overlay.png> insertRect="0.6,1.3,12.1,5.8"
+action: 'icon'
+op: catalog | search | plan | preview | deck
 ```
 
-11 类：思维导图、组织结构图、流程图、整体架构图、ER 图、UML、类图、甘特图、线框图、网络拓扑图、泳道图。主题从 PPT 现有 palette 取色（`light` / `dark` / `blueprint` / `red-gold` / `ink` / `fresh`），字号按文字量先量后定，宁可撑框也不压字。
+- `catalog`：角色、风格族、场景、尺寸、语义表、缓存统计。
+- `search`：`{ query, limit, scene, family }`。
+- `plan`：`{ iconPages|pages|outline, brief, scene, coreLabel }`，返回逐页判断、角色、版式、坐标、审计与 Markdown。
+- `preview`：规划 + 取图 + 单页 PNG。
+- `deck`：规划 + 取图 + 逐页 PNG + 可编辑 pptx，输出 `素材样张/26-图标元素层/<slug>/`。
 
-### 连接真实应用
+### 7. 样张与验证
 
-- **draw.io**：默认探测注册表与常见安装路径（本机 `D:/思维导图，画图工具/draw io/draw.io/draw.io.exe`）。生成 `.drawio` 后调 `drawio.exe -x -f png -o out.png in.drawio`；导出图带主题底色，避免深色图的浅色标题落在白页上。
-- **XMind**：生成标准 `.xmind`（zip：`content.json` + `metadata.json` + `manifest.json`），`op=xmind` 可回读 sheet/root/topicCount；`open=true` 调 `spawn` 拉起 XMind。当前**不做 GUI 自动点击**——XMind 是 Electron 应用，没有稳定 CLI，强行注入会带来字体/缩放漂移；需要“自动截图”时优先用本地 `preview.png`，要改结构就在 XMind 里改后再回读。注意：本机 DSH 自动化会话里用 `Start-Process` 拉 `Xmind.exe` 会立即以 code 0 退出且没有窗口（文件本身写入/回读正常），所以 `open=true` 只代表“已发起打开”，不代表窗口一定出现在自动化环境。
-- **Playwright/Selenium**：当前环境没有安装，也不作为依赖。适配层预留了浏览器自动化入口，但默认路径是 CLI + 本地渲染，装不上也能跑。
+- `素材样张/26-图标元素层/公安信息化顶层设计/`：6 页（cover/grid/process/metrics/compare/closing），24 个图标全部来自 Tabler（MIT），`policy` 审计 0 错 0 警，`公安信息化顶层设计.pptx` 847695B / 6 页 / 104 shapes。
+- PowerPoint COM 重开导出 6 张 1920×1080 PNG，与 SVG 预览逐页对照位置一致。
+- 回归：`.scratch/rt-icon.mjs` 覆盖 catalog/search/plan/preview；`.scratch/rt-icon-deck.mjs` 覆盖 deck 端到端。
 
-### 边界
+### 8. 边界
 
-- `preview.png` 是完整画布（含标题）；插进已有页面时用 `showTitle=false`，或插 `overlay.png`（透明底，只保留图形与文字）。
-- 透明底依赖 Chrome 的 `--default-background-color=00000000`；如果本机 Chrome 版本不认，`overlay.png` 会退回带底版本，需改插 `preview.png`。
-- draw.io 导出带 `border=24`，尺寸可能比 1920×1080 略大；插页按 `insertRect` 做 contain（保持长宽比并居中），不拉伸原图，也不按原始像素硬贴。要让图尽量大，矩形比例应接近图片本身（16:9 图配 16:9 框）。
-- XMind 的字体最终由 XMind 主题决定；本地 PNG 与 XMind 画布不保证像素一致，这是“可编辑源文件 + 预览图”两条路径，不冒充同一张图。
+- 不生成品牌级图标系统，不冒充自绘；品牌 Logo 只做文件级使用，不代表商标授权。
+- 数据页图标只做量纲提示；没有单位图例时不放大成象形图。
+- 没有语义映射的中文标签返回空 query，此时改用文字或换标签，不硬配不相干的图标。
 
-## 能力账本（`action=caps`）
+## 图表元素层（2.26）
 
-| 能力 | 状态 | 实现 | 边界 |
-| --- | --- | --- | --- |
-| CAP-F01 场景还原式选图 | **auto** | `源码/渲染层/实拍与场景/scene.js` → `sources.search/fetchPhoto/rankPhotos` | 依赖图库覆盖；水墨类实拍稀缺时自动退回矢量 |
-| CAP-F02 笔画拆分 | **auto** | `scripts/text2path.py` + `源码/PPT整体框架设计层/大纲与版式/outline.js`（TTFont+SVGPathPen） | 转成轮廓后是图形层，pptx 里不能再当文字改；字体需本机存在 |
-| CAP-F03 3D 模型 | **auto** | `源码/渲染层/三维与栅格/threed.js` + `scripts/pptx-poly.py`（freeform） | 参数化体（core/cube/cylinder/ring/stack），不是任意网格模型 |
-| CAP-S01 复杂信息图 | semi | `源码/渲染层/矢量版式/v3pages.js` 数据页 + 手工指定数值 | 需要真实数据，不能编 |
-| CAP-S02 动效编排 | semi | `sweep_reveal` / GIF 动效层 | 只覆盖入场与光扫，不做逐元素剧本 |
-| CAP-F04 品牌 VI 套用 | manual | 需提供色板/字体/logo | 未内置品牌库 |
+图表不是装饰，是“这一页要回答什么关系”的编码。入口 action=chart，先判断该不该出图，再选图型，最后只突出一个点。
 
-auto 的判定标准不是「代码里有这个函数」，而是**不给额外输入也能产出可用结果**：F01 无 key 会诚实降级、F02 字体缺失会报错而不是静默画错、F03 导出的 pptx 用 PowerPoint 渲回与预览一致。
+### 1. 判断顺序
 
+1. 有没有可验证数据：没有类目/数值/序列 → 不出图。
+2. 只有一个绝对值 → 大数字（ABSOLUTE_VALUE_ONLY），不画单柱。
+3. 类目 < 2 → CHART_ADDS_NO_INFORMATION。
+4. 再看关系：排序/构成/趋势/偏离/分布/相关/流向/空间。
+5. 只允许一个强调点：第一、峰值、最大构成或明确异常。
 
-## 分步工作流：大纲 → 四套方案 → 整册 pptx（2.14）
+### 2. 选型
 
-为什么单开一组 action：一句话直接出整册，用户没机会在"结构"上纠偏，返工成本全在最后。这里把过程切成三个可停的点：
-
-| action | 做什么 | 产物 |
+| 关系 | 首选 | 避免 |
 |---|---|---|
-| `outline` | 只出大纲，不渲染：逐页【页型｜结论式标题｜骨架｜视觉锤｜图片位｜背景】 | `.asset-studio/plans/<slug>.json` + `.md` |
-| `schemes` | 四套方案各出封面 + 数据页，渲染 PNG 并写 `latest.json` —— 面板轮询文件，所以落盘即在右栏出现 | `.asset-studio/schemes/*.png` + `latest.json` |
-| `deck` | 按选定方案（A/B/C/D）出整册：文字 `extractText` 成真文本框，背景出无字 PNG | `素材样张/12-分步出稿/<slug>-<套>/`（slide PNG + pptx + 拼版） |
+| 排序 | 横向 bar | 饼图、3D |
+| 构成（单系列≤5） | donut | 多系列塞环形图 |
+| 构成（多系列） | stacked column | 环形图 |
+| 趋势 | line | 柱状逐点比高低 |
+| 偏离 | diverging bar | 饼图 |
+| 分布 | histogram | 饼图 |
+| 相关 | scatter | 双轴硬凑 |
+| 流向 | sankey/箭头链路 | 饼图 |
 
-四套方案不是四套模板，而是同一语言下的四种"呼吸"：
+### 3. 原生可编辑
 
-- **A 满版大插画**：山峦铺右半，1px 金折口，标题 88pt。
-- **B 留白居中**：不放大插画，底部一抹暖金，留白 ≥50%。
-- **C 双线框**：内外双金线 + 四角角标 + 插画套画框，验收会仪式感。
-- **D 数据压暗**：全页再压 32% 暗 + 巨号页码水印 + 数字 132pt + 青色柱。
+chartNativeSpec() → scripts/make-pptx.py:add_native_chart()，输出真正的 c:chart（带内嵌工作簿），不是图片。
+- 条形图必须反转类目并重算 highlight 下标（PowerPoint 第一条在底部）。
+- 环图逐扇区上色，中心数字单独叠文本框；环图没有值轴，必须跳过 value_axis。
+- deck 背景用 renderChartPage({native:true, frame:false})，避免虚线框从原生图缝隙露出。
 
-实现要点（都在 `源码/PPT整体框架设计层/大纲与版式/wfstyle.js`）：
+### 4. 用法
 
-- 山峦用"宽缓 C 曲线 + 渐变体 + 模糊洇 + 断笔金脊 + 层间雾"，不是折线三角——三角是几何图形，山的特征是宽底、偏峰、峰后还有峰。
-- **不要用底色矩形去遮插画边缘**：平坦底色盖在径向暗角上，必然留下一条更亮的竖直边。要么给一条明确的金折口，要么让插画自己从 x 起笔。
-- `renderPage(p, 'A'|'B'|'C'|'D')` 是纯函数，同一页对象可反复出四套，便于对比。
+action=chart；chartOp=catalog | plan | preview | deck；可传 chartPages / chartData / scene / title / page。
 
-## 中国语境底图池（`cnpool`，2.15）
+- plan：逐页判断、图型、强调点、备选、Markdown。
+- preview：单页 PNG。
+- deck：7 页 PNG + 原生图表 pptx，输出 素材样张/27-图表元素层/<slug>/。
 
-长期短板：背景图偏欧美。`源码/素材背景池/图库接入/cnpool.js` 按 6 个用途槽位补"中国语境的城市与公共空间底图"：
-城市夜景（上海天际线）/ 中国街景 / 政务建筑（人民大会堂等）/ 高铁枢纽 / 路侧监控杆 / 机房。
-全部来自 Pexafy 聚合源（Unsplash / Pexels / Pixabay），过 `fetchPhoto` 质量闸门，索引带 `license / credit / verified / note`。
+### 5. 样张
 
-| action | 参数 | 做什么 |
-|---|---|---|
-| `cnpool` | `mode:'list'` | 报账：12 张、按槽位计数、许可与注意事项 |
-| `cnpool` | `mode:'harvest', slots?, want?` | 继续补图（幂等，已入库的跳过） |
+素材样张/27-图表元素层/2026-上半年警情运行分析/：cover / bar / line / donut / stacked / kpi(no chart) / closing，7 页；2026-上半年警情运行分析-图表版.pptx 195962B；.scratch/chart-render2/ 为 PowerPoint COM 渲回，拼版-7页.png 为总览。
 
-**边界（写在代码与返回值里，不靠口头）**：本池不含"中国警务执勤现场"照片——Wikimedia/Openverse 本机不可达，
-Pixabay/Pexafy 也没有此类开放许可图；涉警员、警车、办案场景请用自有素材或授权图库。`gov` 两张含国徽与红旗，
-对外使用前按本单位规范确认。
+### 6. 边界
 
-## 全自动出稿的硬性条件（2.15）
+- 不造数据；缺数据写“待补充”或改大数字。
+- 不用饼图表达趋势，不用 3D/阴影装饰数据。
+- 自动选型只保证合格与关系正确；强调点可用 highlight 覆盖。
+- 图表颜色只从主题取，强调色只给一个点。
 
-`docs/全自动出稿-硬性条件.md` 把"全自动"拆成三档（L1 全自动 / L2 半自动 / L3 需外部条件）与 8 条硬性条件：
-内容源、数据口径、图源授权、字体、渲染校验后端、运行环境（UTF-8/CRLF/文件占用）、审核、品牌资产。
-结论是诚实的：**排版/配色/动画/文本抽取/pptx 组装可以全自动；内容真实、图片可用、字体正确、涉密可发不能。**
+## 动画元素层（2.27）
 
-同时给出"一句话全自动的最小闭环"需要的 5 样输入，与出稿后的 10 条验收清单。
+动画不是“给每页加动效”，是“给该动的页一个提示”。入口 `action=animation`，判断顺序固定：**场景 → 页面角色 → 动态内容 → 预算 → 具体效果**。
 
+### 1. 先判该不该动
 
+| 场景 | 等级 | 每页效果上限 | 动画页比例上限 | 切换 |
+| --- | --- | --- | --- | --- |
+| 经营分析 / 客户汇报 / 政府汇报 | low | 2 | 45% | fade |
+| 周会 / 答辩 | none | 0 | 0 | 无 |
+| 路演 / 教学 / Keynote | medium | 3 | 75% | fade |
+| 发布 / 品牌 | high / medium_low | 3 / 2 | 90% / 60% | fade |
 
-## 资产注册表、单页设计脚本与知识管道（2.16）
+六类静态理由：`R-NO-DYNAMIC` / `R-NO-BUDGET` / `R-NO-ACCESS` / `R-NO-HIERARCHY` / `R-NO-STABILITY` / `R-NO-EXPORT`。**不是每页都动**：比例上限是硬约束，超了从后往前撤 data/kpi/content，并写明 `R-NO-BUDGET`；封底没有新信息就不动。
 
-前三节解决"怎么把图做出来"，这一节解决"先想清楚再动手"：把大纲和渲染之间缺的那层设计决策补上。
-完整架构、数据流、里程碑见 [docs/全链路框架-v3.md](../../docs/全链路框架-v3.md)。
+### 2. 效果与时长
 
-### 1. 资产注册表（源码/PPT整体框架设计层/编排/registry.js）
-
-图片、图标、动图、配色、字体、图表模板、动效、切换、底纹原来各在各的目录，选素材靠 kit 名硬编码。
-现在统一成一份注册表，四轴标签（kind 客观 / semantic 题材 / style 风格 / use 用途槽位）+ 许可 + 质量 + 是否人工钉选。
-
-| 类型 | 条数 | 说明 |
+| 效果 | 用在哪 | 默认 |
 | --- | --- | --- |
-| photo | 605 | Pexafy 9 源 / Pixabay / 中国语境池，逐条记 license 与 credit |
-| vector / icon | 86 + 5 套图标集 | Iconify，MIT / Apache-2.0 |
-| gif | 35 | 256×256 透明动图 |
-| palette | 10 | 自建，已算 4 组对比度 |
-| font | 5 套组合 | 只探测系统字体是否存在，不打包商业字体 |
-| chart | 8 | **4 个有渲染器，4 个只进计划不出图**（宁可少画，不画假图）|
-| motion / transition | 7 + 6 | 时长区间与适用页型 |
-| texture | 5 | 纸/网格/半调/撕边/放射 |
+| `fade` | 标题、弱化层、替换内容 | 300ms |
+| `rise` | KPI、单个关键数字、单点结论 | 380ms |
+| `wipe` | 图表、图版、方向明确的生长 | 480ms |
+| `zoom` | 封面唯一焦点 | 450ms |
+| `bgzoom` | 满版背景，极慢 | 600ms+ |
+| `path` | 只给装饰线、光扫、箭头，文字禁用 | 按路径 |
 
-选材打分可解释：标签 0.42 + 槽位 0.18 + 质量 0.16 + 已核验 0.10 + 比例 0.09 + 新鲜度 0.05，pinned 加 0.08。
-查询返回 score 与 why，便于排查"为什么选了这张"。
+常用 250–500ms，硬上限 700ms；一册切换不超过 2 种，默认 `fade`；`morph` 标 semi，只在页面结构连续时用。黑名单：飞入 / 旋转 / 弹跳 / 逐字 / 随机效果 / 3D 立方体 / 翻页 / 震动 / 闪白。
 
-### 2. 单页设计脚本（源码/PPT整体框架设计层/大纲与版式/designscript.js）
+### 3. 原生写入（可编辑）
 
-一页 PPT 先编译成 PageScript，再交给渲染器。PageScript 里是显式字段：版式 id、1920×1080 坐标、字号、配色角色、动效引用、素材选取结果。
-坐标吸附 8px 基线、12 栏、左右边距 120；字号不进栅格（栅格管位置，不管字号）。
+`animationplan.js` 产出 `page.animation`，`make-pptx.py` 写进真正的 timing 节点：
 
-15 种版式：cover-hero-left / cover-band / cover-center / toc-list / section-plate / content-4col / content-2col / compare-split / data-bars / data-kpi / timeline-4 / process-3 / quote-center / matrix-2x2 / closing-center。
+- `title` 取“顶部第一块 size>=36 的文字”。KPI 数字更大，旧逻辑按字号最大会把 1.24 亿误当标题。
+- `chart` / `picture` 用 `_shape_id` 定位；`match` 在 `blk.lines` 里查子串，避免把整页当目标。
+- 文字只允许 fade / rise / wipe，不允许 path；path 只给装饰线。
+- **只有 `page.anim === true` 才走旧整页自动动画**，默认完全不自动加；这是去掉“罐头动效”的关键。
+- `morph` 写 `mc:AlternateContent`，PowerPoint 2019+ 识别，旧版回退 fade。
 
-编译后立刻校验，返回 DS 错误码（对比度、边距、越界、字号、行高、要点数、图占比、文字截断等 17 条）。
-实测内置 18 页大纲：**18/18 通过，0 error，3 warning（DS-017 字号被缩小），均分 100**。
+### 4. 用法
 
-### 3. 知识管道（源码/PPT设计思维及技巧知识库/知识检索/pipeline.js）
-
-知识来源分八条渠道（平台蒸馏 / 书籍手册 / 权威站点 / 模板反向学习 / 模型合成 / 用户改稿回归 / 开源技能工程 / MCP 工具链），每条都记合规边界与自动化档位；
-知识分 12 个域（layout / typography / color / imagery / chart / motion / narrative / industry / accessibility / delivery / tooling / review）。
-每块有稳定 ID、正文哈希、版本、复核状态（draft/verified/deprecated）与出处，入库幂等。
-
-实测 ppt-design-kb：原始切片 537 段，其中 263 段是「v4.0 合集」与分册的重复正文，去重后 **274 块 / 95,527 字**，二次入库新增 0。
-
-```bash
-node packages/ppt-asset-studio/scripts/kb-ingest.mjs --src=ppt-design-kb --source=book-manual
-node packages/ppt-asset-studio/scripts/kb-ingest.mjs --stats
-node packages/ppt-asset-studio/scripts/kb-ingest.mjs --search="对比度下限" --domain=accessibility
+```js
+ppt_asset_studio({ action: 'animation', animationOp: 'catalog' })
+ppt_asset_studio({ action: 'animation', animationOp: 'plan', animationPages: pages, scene: 'government' })
+ppt_asset_studio({ action: 'animation', animationOp: 'audit', animationPages: pages })
 ```
 
-### 4. PageScript 渲染器（源码/PPT设计思维及技巧知识库/设计脚本/script.js，M2）
+- `catalog`：场景 / 等级 / 效果 / 切换 / 配方 / 黑名单 / 静态理由 / 门禁顺序。
+- `plan` / `audit`：写 `.asset-studio/library/animation/animation-plan-<ts>.json/.md`。
+- `demo`：8 页样张 + 原生图表 + 可编辑 pptx。
 
-脚本只描述"决策"，渲染器负责"把决策画出来"。它只认脚本给的坐标，不在这里做任何自动居中；
-缺图就画带槽位标注的占位框（斜线 + "未取得可用素材"），绝不拿不相干的图填空。
+运行时工具 schema 在会话启动时缓存，新增 action 后要重载插件；调试期用 `node packages/ppt-asset-studio/scripts/animation-demo.mjs government medium`。
 
-- 元素角色覆盖：kicker / title / lead / meta / rule / card / cardNo / cardTitle / cardBody / cardFoot /
-  bigNo / decor / metric / metricLabel / chart / verdict / dot / itemTitle / itemNote / quote / author / image。
-- 背景统一为"底色 + 两团低透明度径向光 + 1px 内框"，不依赖主题色填充（PowerPoint 会覆盖 shape 渐变）。
-- 图片按 `assetPath` 读成 data URI 内嵌，封面主图左侧自动加纸色渐隐，保证标题压图仍可读。
-- 文字按框宽二次折行、按框高裁切，与脚本校验时的行数假设保持一致。
-- 实测：18 页大纲 → 18 页 1920×1080 PNG，**35 秒**，无失败页；产物在 `.asset-studio/design/render/`。
+### 5. 样张与验证
 
-修过的两个"脚本对了但图不对"的坑：
-标题为"一行结论"的页面若同时有 bullets，旧版会把第三条要点塞到右下留白；现在 3 条要点自动改三等分卡。
-目录页的编号与标题原本重叠，因为第一行起点 300 小于标题框底 326；现在行距 148、起点 366。
+`素材样张/28-动画元素层/动画元素层-八页样张/`：封面 / KPI / 4 个图表页 / 静态验收指标 / 封底，共 8 页；6 页有动画，页面编号 01–08。审计 `score=100 / issues=[]`；PowerPoint COM 重开读到 transition 3849（fade）与 MainSequence 节点，标题/1.24 亿/98.6% 的目标与 0.3/0.38s 时长均正确。
 
-### 5. 新增的三个 action
+**踩坑**：插入封面后必须重排 `page`，否则封面和第一页都写 01/N，末页少一个号。
 
-| action | 参数 | 作用 |
-| --- | --- | --- |
-| `assets` | `op=stats / build / query`，可带 `types / tags / slot / aspect / minW` | 注册表体检、重建、按标签与槽位检索 |
-| `script` | `op=build / validate / render`，可带 `outline`、`palette`、`limit`、`scale` | 大纲编译成整册 PageScript、校验、渲染成 SVG+PNG（写 `.asset-studio/design/render/`） |
-| `kbingest` | `op=ingest / stats / search / review` | 知识入库（可 `dry` 预览）、统计、检索、复核提级 |
+### 6. 外部依据
 
-**2026-11 蒸馏扩容**：把开源侧（PPT Master、Frontend Slides、PPTAgent、Anthropic pptx skill、Presenton、NemoSlides）与 MCP 侧（office-powerpoint-mcp-server、ppt-mcp）以及十家平台的公开做法，蒸馏成 4 篇规则文档并入库，新增 **87 块**；全库从 274 块 / 95,527 字增至 **361 块 / 108,678 字**，来源从 1 类增至 5 类（book-manual / open-source-skill / mcp-toolchain / platform-distill / model-synth），其中 7 条核心规则已从 draft 提为 verified。检索示例：`--search="导出 回读 校验"`、`--search="三限 页数 受众"`。
+- [iSlide：PPT 动画是加分项还是灾难？](https://www.islide.cc/blog/767)：按场合决定动不动，商务汇报克制、发布可放开。
+- [Deckary: PowerPoint Animation Guide](https://deckary.com/blog/powerpoint-animation-guide)：单一效果家族、短时长、动画服务于注意力顺序。
+- [Deckary: PowerPoint Transitions](https://deckary.com/blog/powerpoint-transitions)：切换只做场景分隔，不逐页炫技。
 
-**给使用者的知识库扩充说明**（不含任何命令）：[docs/知识库扩充指南.md](../../docs/知识库扩充指南.md)。
+三条落到实现：①先判场景再判页；②一页最多一个注意力焦点；③能用静态层级说清就不加动画。
 
-边界：渲染器输出的是"设计稿级 PNG + SVG"，还没有把这些 PageScript 直接写成可编辑的 .pptx 文本框
-（下一步是 pptx 导出适配）；知识库检索是关键词打分，不是语义向量，跨域同义说法需要标签补齐。
+### 7. 边界
 
-## 模板库学习与背景池（2.17）
+- 能审计“超数 / 黑名单 / 时长 / 比例 / 目标是否存在”，不能审计“这个动效是否优雅”。
+- 自动选型只保证合格与克制；具体效果可被 `forceLevel` 或页面 `animation` 覆盖。
+- `morph` 未在本轮样张启用；跨版本播放仍需目标机实测。
+- `path` 不用于文字；路径动画的坐标是绝对坐标，换版式要重算。
 
-把 49 套现成模板（1236 页，约 388 MB）拆成"方法"和"背景"两类资产，而不是把模板换个名字再发出去。
-完整说明见 [docs/模板库学习说明.md](../../docs/模板库学习说明.md)。
-
-### 1. 学了什么
-
-- 分类：01 高校答辩 27 套 / 02 科研学术 8 套 / 03 商务单页 12 套 / 04 创意风格 2 套；含 1 套 577 页银行咨询合集。
-- 页角色：content 743 / data 373 / cover 49 / toc 42 / closing 23 / section 6。
-- 字号事实：封面 25–32pt 占 32%；内容页 8–12pt 占 46%（咨询式密排）；数据页 19–32pt 占 47%。
-- 字体事实：SimSun 295 处、微软雅黑 170、Arial 99、华文黑体 24、字魂59号-创粗黑 24。
-
-### 2. 两类池子
-
-| 池 | 数量 | 位置 | 用途 |
-| --- | --- | --- | --- |
-| 背景图（可用） | 29 张 / 约 12 MB | `.asset-studio/library/templates/bg/` | 作页面底图、照片版式的图源 |
-| 背景候选（不宜直接当照片） | 130 张 | 同上，索引里 `usable:false` | 线稿、图表、文字页、会议照；可查、可当版式线索，不默认出图 |
-| 整页参考 | 203 张 1280px | `.asset-studio/library/templates/refs/` | 看"这一类页面怎么排"，不直接贴进成品 |
-
-背景闸门：≥1200×700、比例 1.2–2.4、≥120 KB、非透明、最长边 2200、JPEG 88；逐张记来源 deck、分类、主色、白占比、饱和度。
-再用像素规则把"线稿/图表/文字页/灰度扫描"标成 `usable:false`（白底 >82%、长直线 ≥14 条、文本块 ≥14、低饱和高锐度），最后人工剔除 5 张会议照/空白页。159 张里 **29 张**可当照片底图，其余 130 张保留为候选。
-
-### 3. 查询入口
-
-| action | 参数 | 作用 |
-| --- | --- | --- |
-| `templates` | `op=stats` | 池子体检：数量、体积、分类、页角色 |
-| `templates` | `op=query` + `kind=bg\|ref` + `query/category/role/limit` | 按关键词、分类、页角色检索，返回绝对路径与相对路径 |
-
-选中的背景 `path` 可直接传给 `compose` 的 `photo` 参数，走现成的 split / band / full 版式。
-
-### 4. 再学一个新文件夹
-
-```bash
-node scripts/template-learn.mjs --root="D:/新模板文件夹"
-```
-
-流程：逐份 pptx 提取页数/比例/字数/图数/形状/最大字号/主题字体 → 按同一闸门抽背景（sha1 去重）→ 生成 `模板指纹-<文件夹名>.md` → 自动入库（来源 `template-reverse`，归域 `layout`）。
-试跑用 `--limit=5 --no-ingest`；指定输出用 `--out=... --docs=...`。重复跑幂等。
-
-边界：不复制原模板的母版/版式文件；不常驻监视文件夹；整页参考图仍需 PowerPoint 批量渲染，不在本命令内自动完成。
-
-### 5. 蒸馏文档
-
-`docs/template-distill/` 九篇：高校答辩版式、答辩叙事与字体、科研机制图、商务信息图、创意视觉语言、跨模板色彩字体、交付门禁、插件布局 ID、49 套指纹。
-入库后全库 **516 块 / 134,870 字**，其中 `template-reverse` 155 块；检索"线艺罗盘 白底 商务封面"首条即对应配方。
-
-**给使用者的知识库扩充说明**（不含命令）：[docs/知识库扩充指南.md](../../docs/知识库扩充指南.md)。
-
-
-
-## 2.18 矢量场景（iso）与解说视频（video）
-
-这两个 action 把"素材"从静态封面扩展到**可复用的系统图 / 机制图 / 数据流图**与**可播放的 5–20 秒解说片**，仍然不依赖任何绘图模型。
-
-### iso：极简场景 JSON → 2.5D 矢量母版
-
-```json
-{ "preset": "tech-blue", "archetype": "flow", "showText": true,
-  "text": { "eyebrow": "DATA LOOP", "title": "一条数据怎么走完一圈", "subtitle": "感知 → 治理 → 服务" },
-  "notes": [["采集","球机、卡口、物联各管一段"]],
-  "steps": [{"cn":"感知前端","en":"SENSING","icon":"video"}] }
-```
-
-- 六种版式：`cover`（核心底座 + 四向节点）、`stack`（五层能力/五层两翼）、`hub`（一中心六节点 + 编号图例）、`flow`（四段流水线）、`city`（楼群底座）、`assembly`（拓扑 DSL：组件 + 挂载 + 自动深度排序）。
-- 六套配色：`tech-blue` / `police-night` / `glass-light` / `blueprint` / `gold-ink` / `red-gold`。
-- 可选覆盖：`nodeMaterial`、`coreLabel`/`coreLabelEn`、`nodes`、`layers`、`steps`、`wings`、`u`、`ox`/`oy`、`seed`。
-
-### assembly：只写拓扑，坐标交给引擎（2.20）
-
-```json
-{
-  "preset": "red-gold",
-  "archetype": "assembly",
-  "text": { "eyebrow": "GRASSROOTS · 2026", "title": "党建引领基层治理", "subtitle": "把组织优势转化为治理效能" },
-  "components": [
-    { "id": "base", "type": "platform", "at": [0, 0, 0], "size": [5.4, 5.4, 0.28], "label": false },
-    { "id": "core", "type": "core", "attach": "base.top", "size": [1.7, 1.7, 1.55], "label": "基层治理底座", "en": "GRASSROOTS BASE" },
-    { "id": "grid", "type": "grid", "attach": "base.top", "offset": [2.2, 0], "size": [1.1, 1.1, 0.9], "label": "网格治理" }
-  ],
-  "links": [{ "from": "core.top", "to": "grid.top", "style": "data" }]
-}
-```
-
-- 组件是**关系**不是坐标：`attach:"base.top"` 自动落在父体顶面；`offset:[x,y]` 只给平面位移；`gap` 给层间空隙。
-- `type` 白名单 14 种（`ISO_COMPONENTS`）：platform / layer / core / rack / database / cloud / shield / camera / screen / gateway / switch / building / docs / grid。
-- 端口：`top/front/back/left/right/frontLeft/frontRight`；连线用 `links[].from/to`，`style` 支持 `data/secure/thin`，弧线带流光点。
-- 校验：`validateIsoScene(scene)` 返回 `{ok, issues[]}`（缺 id、重复 id、挂载目标不存在、attach 环、空组件、未知 type）；action 返回 `{ok:false, error:'invalid-topology', issues}`，不会渲染坏图。
-- 排序：平台先画；体块按 `x+y+z` 深度排序，阴影先于所有体块；标签统一放到左右呼出栏，核心铭牌直接写在体块正面，避免 45° 斜排互相压字。
-- 材质四阶：顶面径向高光、左中调、右暗调、冷光边线；`material` 可取 tech/deep/ice/glass/paper/gold/red。
-- 成品：`素材样张/15-素材层/矢量/v9-assembly-tech.png`（tech-blue）、`v10-assembly-police.png`（police-night）、`v11-assembly-red.png`（red-gold）、`v12-stack-glass.png`（glass-light 五层栈）。四张均为 1920×1080，文字可抽取。
-- `showText:false` 只出纯背景，方便二次排版；默认输出 1920×1080 PNG + 同名 SVG。
-- 文字是 SVG `<text>`，经 `extractText` 后进 PPTX 是真文本框；所有几何都是本地数学投影，不存在"模型画歪"。
-
-> 它是**系统图/机制图**的语言，不是商业插画。要"实拍感/绘画感"请走 `photos`/`references` 或 `compose` 的 photo 背景层；不要指望 2.5D 体块画出水墨或手绘。
-
-### video：同一份场景按时间相位渲成 MP4
-
-```bash
-node scripts/scene-video.mjs --preset tech-blue --archetype flow --seconds 5 --fps 24 \
-  --title "一条数据怎么走完一圈" --subtitle "感知 → 治理 → 服务" \
-  --out .asset-studio/library/video/data-loop.mp4 [--audio bgm.mp3]
-```
-
-- 5–20 秒、10–30fps；默认 1280×720、H.264 crf20 + faststart；`--audio` 可挂音轨。
-- 逐帧 SVG → Chrome 截图 → ffmpeg；文字逐帧栅格化，所以不会出现乱码/穿模。
-- 背景素材与解说片共用同一套 `scene` 字段，改一句话就能重出一版。
-
-### 边界（写清楚，避免误用）
-
-- `iso` 的节点标签在密集版式里仍需人工看一眼；`stack` 五层时建议用 1920×1080 全尺寸，不要在 480px 缩略图上判断可读性。
-- `video` 是"图 + 轻动效"，不是数字人讲解；需要配音请自行提供 `--audio`。
-- 模板截图（plate）不等于无字素材：OCR 去字对整段正文仍然不可靠，能当背景的只有本来就干净的画面。
-
-
-## 2.19 图片去字与素材净化（clean，2.19）
-
-目标：把参考图上的标题/正文/页脚/水印擦掉，保留纹理、色彩、光影与构图，产物能直接进背景池。
-
-### 管线
-
-1. **检测**：PaddleOCR 3.6（PP-OCRv5_server_det/rec），1x / 2x 双尺度检测 + NMS；检测框比识别框更全，宁可多框。
-2. **掩膜**：按文字框外扩 22% + 形态学膨胀 4px。**整框 mask 比笔画 mask 稳**——笔画 mask 会漏白字、把按钮形状吃掉。
-3. **修复**：LaMa 512 ONNX，512 窗口 + 384 步长分块；每块只回贴 mask 内像素，mask 外逐像素保持不变。
-4. **复检**：输出再跑 OCR；高置信残字补进 mask 再修一轮（默认最多 3 轮）。
-5. **QA**：残字数、mask 外平均差（必须 ≤2）、mask 占比；**QA 通过 ≠ 可商用**，大面积文字处仍要人眼复核。
-
-模型：`.asset-studio/models/lama_fp32.onnx`（208 MB，hf-mirror 下载）；ONNX 输入 `image` + `mask` 都是 512×512，**必须喂原图 + 掩膜，不能喂已挖空的图**。
-
-### 一键用法
-
-```bash
-# 单张
-node -e "..."  # 或直接调用插件 action=clean photo=<路径>
-# 批量目录 / manifest
-python -X utf8 scripts/textclean.py --manifest list.json --outdir clean/ --json clean-report.json
-python -X utf8 scripts/textclean.py --in a.png --detect --json boxes.json
-python -X utf8 scripts/textclean.py --in a.png --out b.png --rect 10,20,300,80 --max-iter 3
-```
-
-插件 action：
-
-| 参数 | 作用 |
-| --- | --- |
-| `photo` | 单张；输出 `.asset-studio/library/photos/clean/<name>-clean.png` |
-| `dir` / `manifest` | 批量；写 `clean-report.json`、每张 mask、前后对照所需的原图路径 |
-| `rects` | 手动框 `"x0,y0,x1,y1"`，优先于自动检测 |
-| `maxIter` | 复检修复轮数，默认 3 |
-| `archive` | 默认 **false**；先看对照表，确认后才归档 |
-| `mode=legacy` | 回退旧 `clean-image.py`（clone/laplace/inpaint） |
-
-### 19 张参考图的实测结果
-
-- 源图多为模板预览小图（445–2311px 宽），单张文字覆盖 5%–52%；**整页拼图（一张图里 8 页缩略）不适合自动去字**。
-- 逐张人眼复核后 **5 张**可入库：`01` 四宫格科技架构、`02` 公安 2.5D 多页、`12` 梧桐大道实拍、`13` 苏州封面、`14` Apex 航运封面（裁掉底部 35px 残留细字）。
-- 其余 14 张进 `rejectedIds`：03/04/06–11/15–19 是带大量正文的整页拼图，LaMa 会把字间纹理一起抹平；05 只清了封面、内页仍带字。**不把"QA 通过"当成品**。
-- 交付：`素材样张/16-去字素材/`（5 张 + `00-去字前后对照.png` + `index.json` + `14-ship-history.png` 裁剪版）。
-- 归档：`archive-clean.mjs` 把 5 张写进照片池（`provider:"local"`、`id:"clean-*"`、`source:"clean/archive"`、`license` 标“商用授权未核”），`photos` 池 total 599；`action=assets` 可检索到。它们**不参与自动配图**（`ensurePhotos` 跳过非 pinned 的 clean/archive），避免把干净背景自动换成截图裁切。
-
-### 边界（必须写清）
-
-- 文字覆盖 >30% 或正文与底纹交织时，任何修复都会留下糊块/接缝；正确做法是**换更高清的干净单页图**，或裁掉文字区只保留可用画面。
-- 小尺寸截图放大后没有足够像素，无法做到商用零痕；本管线不生成原图不存在的内容。
-- 默认不自动归档；批量结果先看 `00-去字前后对照.png`，确认后跑 `node scripts/archive-clean.mjs`。
